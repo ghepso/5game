@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=10.0,minimum-scale=0.5,user-scalable=yes">
+<title>Sohocthanbi 6GAME — Auto Quet </title>
+<style>
+  /* ========== GIAO DIỆN CHUNG (GIỮ GẦN NHƯ BẢN GỐC) ========== */
+  body{
+    font-family: Arial, Helvetica, sans-serif;
+    padding:12px;
+    background:#fafafa;
+    color:#222;
+  }
+  h3{ margin:10px 0 6px 0; font-weight:700 }
+  .flex-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px }
+
+  /* BUTTONS */
+  .topBtns { display:flex; gap:12px; margin-bottom:12px; align-items:center; flex-wrap:wrap }
+  .bigBtn {
+    min-width:88px; height:52px; border-radius:8px; border:none; color:#fff; font-weight:700; font-size:18px;
+    cursor:pointer; box-shadow:0 2px 4px rgba(0,0,0,0.12);
+  }
+  .btnP { background:#1E90FF }   /* blue */
+  .btnB { background:#E53935 }   /* red */
+  .btnDel { background:#FF8C00 } /* orange */
+  .btnClear { background:#8B0000 }/* dark red */
+
+  .panel { background:#fff; padding:10px; border-radius:8px; border:1px solid #e3e3e3; margin-bottom:12px }
+
+  input[type="text"], input[type="number"], select {
+    padding:6px 8px; border-radius:6px; border:1px solid #ccc; font-size:15px;
+  }
+
+  /* TABLES */
+  table { border-collapse:collapse; margin-bottom:8px; table-layout:fixed; display:block; overflow-x:auto; background:#fff }
+  td { width:28px; height:28px; text-align:center; vertical-align:middle; border:1px solid #ddd; font-weight:700; font-size:14px }
+  td.blank{ border:none; height:6px }
+  .correct{ background:#cfe9ff; color:#000 } /* ✓ blue-ish */
+  .wrong{ background:#ffe78a; color:#000 }   /* ✗ yellow-ish */
+
+  /* BigRoad style small cells */
+  #bigRoadMain td, #bigRoadResult td { width:22px; height:22px; font-size:12px; border:none }
+
+  /* Prediction badges */
+  .predBadge { display:inline-block; padding:6px 10px; border-radius:6px; color:#fff; font-weight:800; margin-right:8px }
+  .predBlue{ background:#1E90FF }
+  .predRed{ background:#E53935 }
+
+  /* PP list */
+  .ppList { display:flex; flex-direction:column; gap:8px; margin-top:8px }
+  .ppItem { display:inline-block; padding:8px 12px; border-radius:12px; background:#2e8b57; color:#fff; cursor:pointer; font-weight:700; box-shadow:0 1px 2px rgba(0,0,0,0.12) }
+
+  /* AutoQuet box */
+  .autoBox { background:#fff; border:1px solid #eee; padding:12px; border-radius:8px; margin-top:12px }
+
+  /* warning box */
+  .warnBox { margin-top:14px; background:#fff8e1; border:1px solid #ffecb3; padding:12px; border-radius:8px; color:#5d4037 }
+  .blink { animation: blinkWarning 1.2s infinite }
+  @keyframes blinkWarning { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* responsive */
+  @media(max-width:900px){
+    td { width:24px; height:24px; font-size:13px }
+    .bigBtn{ min-width:72px; height:44px; font-size:16px }
+  }
+</style>
+</head>
+<body>
+
+<h2>Sohocthanbi 6GAME — Auto Quét </h2>
+
+<!-- TOP: GAME SELECT + BUTTONS -->
+<div class="flex-row">
+  <label><b>Chọn game:</b></label>
+  <select id="gameSelect" onchange="changeGame()">
+    <option value="Baccarat">Baccarat</option>
+    <option value="Tài Xỉu">Tài Xỉu</option>
+    <option value="Chẵn/Lẻ">Chẵn/Lẻ</option>
+    <option value="Chẵn/Lẻ 2">Chẵn/Lẻ 2</option>
+    <option value="Long/Hổ">Long/Hổ</option>
+    <option value="Roulette">Roulette</option>
+  </select>
+</div>
+
+<div class="topBtns" style="margin-top:8px">
+  <button id="btn1" class="bigBtn btnP" onclick="if(!isLocked) addNumber(currentGameBtn1)">P</button>
+  <button id="btn2" class="bigBtn btnB" onclick="if(!isLocked) addNumber(currentGameBtn2)">B</button>
+  <button class="bigBtn btnDel" onclick="deleteLast()">Xóa 1</button>
+  <button class="bigBtn btnClear" onclick="clearAll(true)">Xóa bàn</button>
+</div>
+
+<!-- QLV Panel -->
+<div class="panel">
+  <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px;">
+    <div>Min:
+      <input id="qlvMin" type="number" value="1" style="width:80px;margin-left:6px">
+    </div>
+    <div>Target:
+      <input id="qlvTarget" type="number" value="0" style="width:80px;margin-left:6px">
+    </div>
+  </div>
+
+  <div style="margin-bottom:6px"><b id="qlvLevelLabel">Tay: 1 (cược 1)</b></div>
+  <div style="margin-bottom:10px">Lãi: <b id="qlvProfit">0</b> — Max Loss: <b id="qlvMaxLoss">120</b></div>
+
+  <div style="display:flex; gap:8px; align-items:center;">
+    <button id="qlvBtnW" style="background:green;color:#fff;padding:8px 12px;border-radius:6px" onclick="qlvWin()">W</button>
+    <button id="qlvBtnL" style="background:red;color:#fff;padding:8px 12px;border-radius:6px" onclick="qlvLose()">L</button>
+    <button id="qlvBtnReset" style="background:#666;color:#fff;padding:8px 12px;border-radius:6px" onclick="qlvResetManual()">Reset QLV</button>
+    <div style="margin-left:12px">Bộ tay:
+      <input id="qlvSteps" type="text" value="1,2,5,11,23,48" style="width:200px;margin-left:6px">
+      <button onclick="qlvApplySteps()" style="padding:6px 10px;margin-left:6px">Set</button>
+    </div>
+  </div>
+</div>
+
+<!-- PP + Prediction INLINE -->
+<div style="
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    gap:16px;
+    margin:10px 0;
+    flex-wrap:nowrap;
+    white-space:nowrap;
+">
+
+  <!-- ô chọn PP -->
+  <select id="lhSelect" onchange="setPP()" 
+          style="flex:0 0 auto; max-width:160px;">
+    <option value="">-- Chọn PP --</option>
+  </select>
+
+  <!-- dự đoán -->
+  <div id="predLH" style="flex:0 0 auto; font-size:18px; font-weight:700;"></div>
+
+</div>
+</div>
+
+<!-- MAIN table -->
+<h3>Bảng chính</h3>
+<table id="mainTable"></table>
+
+<!-- Big Road (6 hàng) -->
+<h3>Cầu 6 hàng (Bảng chính)</h3>
+<table id="bigRoadMain"></table>
+
+<!-- PP lấy số ít (3 hàng view) -->
+<h3>PP (3 hàng)</h3>
+<table id="lhTable"></table>
+<div style="font-weight:700">Tổng tiền pp1: <span id="totalLH">0</span></div>
+
+<!-- PP ngược (4 hàng view) -->
+<h3>PP ngược màu con đầu hàng (4 hàng)</h3>
+<table id="lhTable2"></table>
+<div style="font-weight:700">Tổng tiền pp2: <span id="totalLH2">0</span></div>
+
+<!-- 🔧 THÊM: PP 5 hàng (xen kẽ) -->
+<h3>PP 5 hàng (xen kẽ)</h3>
+<table id="lhTable5"></table>
+<div style="font-weight:700">Tổng tiền pp5: <span id="totalLH5">0</span></div>
+
+<!-- BigRoad result for ✓/✗ -->
+<h3>Cầu 6 hàng (Đúng / Sai)</h3>
+<table id="bigRoadResult"></table>
+
+<!-- Auto Quét box -->
+<div class="autoBox">
+  <h3>Auto Quét — 3 Hàng, 4 Hàng & 5 Hàng</h3>
+  <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+    <div>Số ván (dùng để tính %): <input id="scanCount" type="number" value="30" style="width:90px"></div>
+    <div>% min: <input id="scanMin" type="number" value="40" style="width:70px"></div>
+    <div>% max: <input id="scanMax" type="number" value="60" style="width:70px"></div>
+
+    <!-- Quét 3 hàng -->
+    <div>
+      <button onclick="runScan3()" style="background:#1976d2;color:#fff;padding:8px 12px;border-radius:6px">
+        Quét 3 hàng
+      </button>
+    </div>
+
+    <!-- Quét 4 hàng -->
+    <div>
+      <button onclick="runScan4()" style="background:#FF8C00;color:#fff;padding:8px 12px;border-radius:6px">
+        Quét 4 hàng
+      </button>
+    </div>
+
+    <!-- Quét 5 hàng -->
+    <div>
+      <button onclick="runScan5()" style="background:#8E24AA;color:#fff;padding:8px 12px;border-radius:6px">
+        Quét 5 hàng
+      </button>
+    </div>
+
+    <div>
+      <button onclick="clearScanResults()" style="padding:8px 12px;border-radius:6px">Xóa kết quả</button>
+    </div>
+  </div>
+
+  <div><b>Danh sách PP tìm được:</b></div>
+  <div id="scanResults" class="ppList" style="margin-top:8px"></div>
+
+  <div style="margin-top:8px;color:#666;font-size:13px">
+    Lưu ý: click vào PP sẽ tự động áp dụng (set PP) và cập nhật toàn bộ bảng.
+  </div>
+</div>
+
+<!-- warning -->
+<div class="warnBox">
+  <b class="blink">⚠️ CẢNH BÁO:</b> Công cụ chỉ dùng để thống kê & nghiên cứu mô hình. Không khuyến khích đánh thật.
+  <div style="margin-top:6px; font-weight:700; color:#1565c0">KỶ LUẬT & QUẢN LÝ VỐN:</div>
+  <ul style="margin:6px 0 0 18px">
+    <li>Đặt target, đạt là dừng.</li>
+    <li>Chạm ngưỡng lỗ thì nghỉ.</li>
+    <li>Không gấp thếp vô kỷ luật.</li>
+  </ul>
+  <!-- 🔧 LIÊN HỆ -->
+<div style="margin-top:8px;font-size:14px;font-weight:700">
+  📘 Facebook:
+  <a href="https://www.facebook.com/ghepsotunhien"
+     target="_blank"
+     style="color:#1565c0;text-decoration:none">
+    ghepsotunhien
+  </a>
+  <br>
+  📲 Telegram:
+  <a href="https://t.me/sohoc_thanbi"
+     target="_blank"
+     style="color:#1565c0;text-decoration:none">
+    @sohoc_thanbi
+  </a>
+</div>
+</div>
+
+<script>
+/* ================= CONFIG & DATA ================= */
+const rows = 6, cols = 70; // main 6 hàng (bảng chính)
+let currentIndex = 0;
+let inputHistory = [];
+let LH_PP = []; // current PP sequence (characters like 'B','P' etc.)
+let isLocked = false;
+
+const gameConfig = {
+  'Baccarat': {
+    btn1:'P', btn2:'B', color1:'#1E90FF', color2:'#E53935',
+    pp: [
+'BBPPBPBPPB','PBPPBBPBBP','BPPBBPBPPB','PPBBPPBPBB','BPBPPBBPPB',
+'BBPBPPBPPB','PPBPBPPBBP','BPPBPPBBPB','PBBPPBBPBP','BBPBBPPPBB',
+'PBPBBPPBPB','BPBBPPBBPP','PPBBPBPBBP','BBPPBPBBPP','PBBPPBPBBP',
+'BPBPPBBPBP','PPBPBBPPPB','BBPBPPBBPP','PBBPPBPPBB','BPPBBPPBPB',
+'PPBPPBBPBP','BPBPBBPPBP','BBPPBBPBPP','PBPPBBPBPP','BPBBPPBPPB',
+'PPBBPPBPBP','BPPBPBPPBB','PBBPBPPBBP','BBPBBPPBPB','PBPBPPBBBP'
+]
+  },
+  'Tài Xỉu': {
+    btn1:'X', btn2:'T', color1:'#1E90FF', color2:'#E53935',
+    pp: [
+'TTXXXTXTXXT','XTXTTXTTXT','TXXTTXTXXT','XXTTXXTXTT','TXTXXTTXXT',
+'TTXTXXTXXX','XXTXTXXTTX','TXXXTXTTXT','XTTXXTTXTX','TTTTTXXXTT',
+'XTXTTXXTXT','TXTTXXTTXX','XXTTXTTTXT','TTXXTTXXTT','XTTXXTXTTX',
+'TXTXXTTTXT','XXTXTTXXXT','TTXTXXTTXX','XTTXXTXXTT','TXXTTXXTXT',
+'XXTXTXXTXT','TXTXXTTTXT','TTXXTTXTTT','XTXTXXTXTT','TXTTXXTXXT',
+'XXTTXXTXTX','TXXTXTXXTT','XTTXTXTTTX','TTXTTXXTXT','XTXTXXTTTX'
+]
+  },
+  'Chẵn/Lẻ': {
+    btn1:'L', btn2:'C', color1:'#1E90FF', color2:'#E53935',
+    pp: [
+'CCLLCLCLLC','LCLLCCLCLC','CLLCCLCLLC','LLCCLLCLCC','CLCLLCCLLC',
+'CCLCLCLLLC','LLLCLLLCCL','CLLLLCLLCL','LCCLLCCLCL','CCLCCLLLCC',
+'LCLCCLLCLC','CLCCLLCCLL','LLCCLCLCCL','CCLLCLCCLL','LCCLLCLCCL',
+'CLCLLCCLCL','LLCLLCCCLL','CCLCLLCCLL','LCCLLCLLCC','CLLCCLLCLC',
+'LLCLLCCLCL','CLCLLCCLCL','CCLLCCLCLL','LCLLCCLCLL','CLCCLLCLLC',
+'LLCCLLCLCL','CLLCLLCCLL','LCCLCLLCCL','CCLCCLLCLC','LCLCLLCCCL'
+]
+  },
+  'Chẵn/Lẻ 2': {
+    btn1:'L', btn2:'C', color1:'#E53935', color2:'#1E90FF',
+    pp: [
+'CCLLCLCLLC','LCLLCCLCLC','CLLCCLCLLC','LLCCLLCLCC','CLCLLCCLLC',
+'CCLCLCLLLC','LLLCLLLCCL','CLLLLCLLCL','LCCLLCCLCL','CCLCCLLLCC',
+'LCLCCLLCLC','CLCCLLCCLL','LLCCLCLCCL','CCLLCLCCLL','LCCLLCLCCL',
+'CLCLLCCLCL','LLCLLCCCLL','CCLCLLCCLL','LCCLLCLLCC','CLLCCLLCLC',
+'LLCLLCCLCL','CLCLLCCLCL','CCLLCCLCLL','LCLLCCLCLL','CLCCLLCLLC',
+'LLCCLLCLCL','CLLCLLCCLL','LCCLCLLCCL','CCLCCLLCLC','LCLCLLCCCL'
+]
+  },
+  'Long/Hổ': {
+    btn1:'L', btn2:'H', color1:'#E53935', color2:'#FFD54F',
+    pp: [
+'LLHHLHLHHL','HLHHLLHLHL','LHHLLHLHHL','HHLLHHLHLL','LHLHLLHLLH',
+'LLHLHHLHHH','HHLHLHHLLH','LHHHLHLLHL','HLLHLLLHLH','LLHLLHHHLL',
+'HLHLLHHLHL','LHLLHHLLHH','HHLLHLHLLH','LLHHLHLLHH','HLLHHLHLLH',
+'LHLHLLHLHL','HHLHLLHHHL','LLHLHHLLHH','HLLHHLHHLL','LHHLLHHHLH',
+'HHLHHLLHLH','LHLHLLHHLH','LLHHLLHLHH','HLHHLLHLHH','LHLLHHHLLH',
+'HHLLHHLHLH','LHHLHLHHLL','HLLHLHHLLH','LLHLLHHLHL','HLHLHHLLLH'
+]
+  },
+  'Roulette': {
+    btn1:'R', btn2:'B', color1:'#E53935', color2:'#000000',
+    pp: [
+'RRBBRBRBBR','BRBBRRBRBR','RBBRRBRBBR','BBRRBBRBRR','RBRBBRRBBR',
+'RRBRBBRBBB','BBRBRBBRRB','RBBBRBRRBR','BRRBBRRBRB','RRBRRBBBRR',
+'BRBRRRBRBR','RBRRBBRRBB','BBRRBRBRRB','RRBBRBRRBB','BRRBBRBRRB',
+'RBRBBRRBRB','BBRBRRBBBR','RRBRBBRRBB','BRRBBRBBRR','RBBRRBBRBR',
+'BBRBBRRBRB','RBRRBBRRBR','RRBBRRBRBB','BRBBRRBRBB','RBRRBBRBBR',
+'BBRRBBRBRB','RBBRBRRBBR','BRRBRBBBRB','RRBRRBBRBR','BRBRBBRRRB'
+]
+  }
+};
+
+let currentGame = 'Baccarat';
+let currentGameBtn1 = gameConfig[currentGame].btn1;
+let currentGameBtn2 = gameConfig[currentGame].btn2;
+
+/* ========== TABLE ELEMENTS ========== */
+const mainTable = document.getElementById('mainTable');
+const bigRoadMain = document.getElementById('bigRoadMain');
+const lhTable = document.getElementById('lhTable');      // 3 rows + blank + money
+const lhTable2 = document.getElementById('lhTable2');    // 4 rows + blank + money
+const lhTable5 = document.getElementById('lhTable5');    // 5 rows + blank + money
+const bigRoadResult = document.getElementById('bigRoadResult');
+
+const lhSelect = document.getElementById('lhSelect');
+const predLH = document.getElementById('predLH');
+const totalLH = document.getElementById('totalLH');
+const totalLH2 = document.getElementById('totalLH2');
+const totalLH5 = document.getElementById('totalLH5');
+
+const scanResultsDiv = document.getElementById('scanResults');
+
+/* ========== CREATE TABLES ========== */
+function createMainTable(){
+  mainTable.innerHTML='';
+  for(let r=0;r<rows;r++){
+    const tr = document.createElement('tr');
+    for(let c=0;c<cols;c++){
+      const td = document.createElement('td');
+      tr.appendChild(td);
+    }
+    mainTable.appendChild(tr);
+  }
+}
+
+function createSubTable(table, rowCount=3){
+  table.innerHTML='';
+  for(let r=0;r<rowCount;r++){
+    const tr=document.createElement('tr');
+    for(let c=0;c<cols;c++) tr.appendChild(document.createElement('td'));
+    table.appendChild(tr);
+  }
+  // blank
+  const blank=document.createElement('tr');
+  for(let c=0;c<cols;c++){ const td=document.createElement('td'); td.className='blank'; blank.appendChild(td); }
+  table.appendChild(blank);
+  // money row
+  const money=document.createElement('tr');
+  for(let c=0;c<cols;c++){ money.appendChild(document.createElement('td')); }
+  table.appendChild(money);
+}
+
+function createBigRoad(table){
+  table.innerHTML='';
+  const rowsBR = 6, colsBR = 100;
+  for(let r=0;r<rowsBR;r++){
+    const tr=document.createElement('tr');
+    for(let c=0;c<colsBR;c++) tr.appendChild(document.createElement('td'));
+    table.appendChild(tr);
+  }
+}
+
+/* ========== INIT UI ========== */
+function initUI(){
+  createMainTable();
+  createSubTable(lhTable,3);
+  createSubTable(lhTable2,4);
+  createSubTable(lhTable5,5); // <-- create 5-row table
+  createBigRoad(bigRoadMain);
+  createBigRoad(bigRoadResult);
+  populatePPSelect();
+  updateLockState();
+  qlvUpdateDisplay();
+  updatePrediction();
+}
+window.onload = initUI;
+
+/* ========== GAME CHANGE & PP SELECT ========== */
+function populatePPSelect(){
+  lhSelect.innerHTML = '<option value="">-- Chọn PP --</option>';
+  const list = gameConfig[currentGame].pp;
+  for(const p of list){
+    const op = document.createElement('option');
+    op.value = p; op.textContent = p;
+    lhSelect.appendChild(op);
+  }
+}
+
+function changeGame(){
+  currentGame = document.getElementById('gameSelect').value;
+  currentGameBtn1 = gameConfig[currentGame].btn1;
+  currentGameBtn2 = gameConfig[currentGame].btn2;
+  // update button labels/colors
+  const btn1 = document.getElementById('btn1'), btn2 = document.getElementById('btn2');
+  btn1.textContent = currentGameBtn1; btn2.textContent = currentGameBtn2;
+  btn1.style.background = gameConfig[currentGame].color1;
+  btn2.style.background = gameConfig[currentGame].color2;
+  btn1.style.color = (gameConfig[currentGame].color1 === '#FFD54F' || gameConfig[currentGame].color1 === '#E53935') ? '#000' : '#fff';
+  btn2.style.color = (gameConfig[currentGame].color2 === '#FFD54F' || gameConfig[currentGame].color2 === '#E53935') ? '#000' : '#fff';
+
+  // reset
+  clearAll(false);
+  populatePPSelect();
+  updatePrediction();
+}
+
+/* ========== ADD / DELETE / CLEAR ========== */
+function addNumber(ch){
+  if(currentIndex >= rows*cols) return;
+  const r = currentIndex % rows;
+  const c = Math.floor(currentIndex / rows);
+  const td = mainTable.rows[r].cells[c];
+  td.textContent = ch;
+  // color cell according to game
+  const conf = gameConfig[currentGame];
+  let bg = (ch === conf.btn1) ? conf.color1 : (ch === conf.btn2) ? conf.color2 : '#000';
+  td.style.backgroundColor = bg;
+  td.style.color = (bg === '#FFD54F' || bg === '#E53935' || bg === '#000') ? '#000' : '#fff';
+  inputHistory.push(ch);
+  updateRef(r,c,ch);
+  currentIndex++;
+  updateAllViews();
+}
+
+function deleteLast(){
+  if(currentIndex <= 0) return;
+  currentIndex--;
+  const r = currentIndex % rows;
+  const c = Math.floor(currentIndex / rows);
+  mainTable.rows[r].cells[c].textContent = '';
+  mainTable.rows[r].cells[c].style.backgroundColor = '';
+  mainTable.rows[r].cells[c].style.color = '';
+  inputHistory.pop();
+
+  // clear all derived tables first, then rebuild from inputHistory
+  // ensure lhTable, lhTable2, lhTable5 cleared
+  createSubTable(lhTable,3);
+  createSubTable(lhTable2,4);
+  createSubTable(lhTable5,5);
+
+  recheckAll();
+  updateAllViews();
+}
+
+function clearAll(resetQLV=true){
+  currentIndex = 0;
+  inputHistory = [];
+  LH_PP = [];
+  createMainTable();
+  createSubTable(lhTable,3);
+  createSubTable(lhTable2,4);
+  createSubTable(lhTable5,5);
+  createBigRoad(bigRoadMain);
+  createBigRoad(bigRoadResult);
+  updatePrediction();
+  if(resetQLV) qlvResetManual();
+}
+
+/* ========== REFRESH / RECHECK ========== */
+function recheckAll(){
+  for(let i=0;i<inputHistory.length;i++){
+    const r = i % rows, c = Math.floor(i/rows);
+    const val = inputHistory[i];
+    const td = mainTable.rows[r].cells[c];
+    td.textContent = val;
+    const conf = gameConfig[currentGame];
+    const bg = (val===conf.btn1)?conf.color1:(val===conf.btn2)?conf.color2:'#000';
+    td.style.backgroundColor = bg;
+    td.style.color = (bg === '#FFD54F' || bg === '#E53935' || bg === '#000') ? '#000' : '#fff';
+    updateRef(r,c,val);
+  }
+}
+
+/* ========== BUILD 3-H ROWS FROM 6-H LOGIC ========== */
+/*
+Mapping: we store pp array LH_PP (length maybe k).
+updateRef maps each main table entry to corresponding ✓/✗ in lhTable (3 rows view):
+- logicIndex = row + col*rows  (index in sequence along 6 rows)
+- reference char = LH_PP[logicIndex % LH_PP.length]
+- compare actual char === reference -> ✓ else ✗
+- display mapping: 6-row => 3-row view by block: block = Math.floor(row/3) (0 or 1)
+  displayCol = col*2 + block
+  displayRow = row % 3
+*/
+function updateRef(row, col, char){
+  if(!LH_PP || LH_PP.length===0) return;
+  const logicIndex = row + col * rows;
+  const refChar = LH_PP[logicIndex % LH_PP.length];
+  const val = (char === refChar) ? '✓' : '✗';
+  const block = Math.floor(row/3);
+  const displayRow = row % 3;
+  const displayCol = col*2 + block;
+  if(!lhTable.rows[displayRow] || !lhTable.rows[displayRow].cells[displayCol]) return;
+  const td = lhTable.rows[displayRow].cells[displayCol];
+  td.textContent = val;
+  td.className = (val === '✓') ? 'correct' : 'wrong';
+}
+
+/* ========== UPDATE LHTABLE2 (4 rows) from lhTable (3 rows) ========== */
+function updateLHTable2FromLH1(){
+  // flatten lhTable 3 rows sequence left-to-right
+  let flat = [];
+  const totalCols = lhTable.rows[0].cells.length;
+  for(let c=0;c<totalCols;c++){
+    for(let r=0;r<3;r++){
+      const v = lhTable.rows[r].cells[c].textContent.trim();
+      if(v !== '') flat.push(v);
+    }
+  }
+  // fill 4 rows
+  const rows4 = [[],[],[],[]];
+  for(let i=0;i<flat.length;i++){
+    const r = i % 4;
+    const c = Math.floor(i/4);
+    rows4[r][c] = flat[i];
+  }
+  // render
+  for(let r=0;r<4;r++){
+    for(let c=0;c<cols;c++){
+      const td = lhTable2.rows[r].cells[c];
+      const val = rows4[r][c] || '';
+      td.textContent = val;
+      td.className = (val==='✓') ? 'correct' : (val==='✗') ? 'wrong' : '';
+    }
+  }
+  // recalc money for lhTable2
+  calcMoney3x4(lhTable2, 4);
+}
+
+/* ========== UPDATE LHTABLE5 (5 rows) from lhTable (3 rows) ========== */
+function updateLHTable5FromLH1(){
+  // flatten lhTable 3 rows sequence left-to-right
+  let flat = [];
+  const totalCols = lhTable.rows[0].cells.length;
+  for(let c=0;c<totalCols;c++){
+    for(let r=0;r<3;r++){
+      const v = lhTable.rows[r].cells[c].textContent.trim();
+      if(v !== '') flat.push(v);
+    }
+  }
+  // fill 5 rows (xếp theo hàng, mỗi cột chứa 5 phần)
+  const rows5 = [[],[],[],[],[]];
+  for(let i=0;i<flat.length;i++){
+    const r = i % 5;
+    const c = Math.floor(i/5);
+    rows5[r][c] = flat[i];
+  }
+  // render
+  for(let r=0;r<5;r++){
+    for(let c=0;c<cols;c++){
+      const td = lhTable5.rows[r].cells[c];
+      const val = rows5[r][c] || '';
+      td.textContent = val;
+      td.className = (val==='✓') ? 'correct' : (val==='✗') ? 'wrong' : '';
+    }
+  }
+  // recalc money for lhTable5
+  calcMoney5x(lhTable5,5);
+}
+
+/* ========== MONEY LV1 for 3-row tables (used by lhTable) ========== */
+function updateMoneyLH1(){
+  const moneyRow = lhTable.rows[4]; if(!moneyRow) return;
+  let sum=0;
+  const maxCol = lhTable.rows[0].cells.length;
+  for(let c=0;c<maxCol-1;c++){
+    const prev = [ lhTable.rows[0].cells[c].textContent, lhTable.rows[1].cells[c].textContent, lhTable.rows[2].cells[c].textContent ];
+    if(prev.includes('')){ moneyRow.cells[c].textContent=''; continue; }
+    if(prev.every(v=>v==='✓') || prev.every(v=>v==='✗')){ moneyRow.cells[c].textContent=''; continue; }
+    const vCount = prev.filter(x=>x==='✓').length;
+    const target = (vCount===1) ? '✓' : '✗';
+    const nextCol = [ lhTable.rows[0].cells[c+1].textContent, lhTable.rows[1].cells[c+1].textContent, lhTable.rows[2].cells[c+1].textContent ];
+    if(nextCol.includes(target)){ moneyRow.cells[c].textContent='+1'; moneyRow.cells[c].style.color='green'; sum+=1; }
+    else { moneyRow.cells[c].textContent='-7'; moneyRow.cells[c].style.color='red'; sum-=7; }
+  }
+  totalLH.textContent = sum;
+}
+
+/* ========== MONEY calc for 4-row table (simple rule: if all same -> -7 else +1) ========== */
+function calcMoney3x4(table, rowsCount){
+  const moneyRow = table.rows[rowsCount+1];
+  let sum=0;
+  for(let c=0;c<cols;c++){
+    const colvals = [];
+    for(let r=0;r<rowsCount;r++) colvals.push(table.rows[r].cells[c].textContent.trim());
+    if(colvals.includes('')){ moneyRow.cells[c].textContent=''; continue; }
+    const allSame = colvals.every(x=>x===colvals[0]);
+    if(allSame){ moneyRow.cells[c].textContent='-7'; moneyRow.cells[c].style.color='red'; sum-=7; }
+    else { moneyRow.cells[c].textContent='+1'; moneyRow.cells[c].style.color='green'; sum+=1; }
+  }
+  if(table === lhTable2) totalLH2.textContent = sum;
+  return sum;
+}
+
+/* ========== MONEY calc for 5-row table (XEN KẼ rule)
+   Rule: if column is alternating pattern (sen kẽ) of length 5:
+     - pattern A: ['✓','✗','✓','✗','✓']
+     - pattern B: ['✗','✓','✗','✓','✗']
+   then result = -7. Otherwise +1.
+   Empty cells => no money for that column.
+*/
+function calcMoney5x(table, rowsCount){
+  const moneyRow = table.rows[rowsCount+1];
+  let sum=0;
+  for(let c=0;c<cols;c++){
+    const colvals = [];
+    for(let r=0;r<rowsCount;r++) colvals.push(table.rows[r].cells[c].textContent.trim());
+    if(colvals.includes('')){ moneyRow.cells[c].textContent=''; continue; }
+    const patA = ['✓','✗','✓','✗','✓'];
+    const patB = ['✗','✓','✗','✓','✗'];
+    const isA = colvals.every((v,i)=>v===patA[i]);
+    const isB = colvals.every((v,i)=>v===patB[i]);
+    if(isA || isB){ moneyRow.cells[c].textContent='-7'; moneyRow.cells[c].style.color='red'; sum-=7; }
+    else { moneyRow.cells[c].textContent='+1'; moneyRow.cells[c].style.color='green'; sum+=1; }
+  }
+  totalLH5.textContent = sum;
+  return sum;
+}
+
+/* ========== BUILD 4-row & 5-row from 3-row and update money rows ========== */
+function rebuildAll4Tables(){
+  updateLHTable2FromLH1();
+  calcMoney3x4(lhTable2,4);
+}
+
+function rebuildAll5Table(){
+  updateLHTable5FromLH1();
+  calcMoney5x(lhTable5,5);
+}
+
+/* ========== BIG ROAD builder (basic) ========== */
+function updateBigRoadFromSource(table, sourceTable, rowLimit=6){
+  createBigRoad(table);
+  let lastChar=null, col=0, row=0;
+  const totalCols = sourceTable.rows[0].cells.length;
+  for(let c=0;c<totalCols;c++){
+    for(let r=0;r<rowLimit;r++){
+      const cell = sourceTable.rows[r]?.cells[c];
+      if(!cell || cell.textContent==='') continue;
+      const ch = cell.textContent;
+      // preserve color if available, else fallback to correct/wrong style
+      const bg = cell.style.backgroundColor || (cell.classList.contains('correct')? '#cfe9ff' : cell.classList.contains('wrong')? '#ffe78a' : '');
+      if(lastChar===null) lastChar=ch;
+      else if(ch===lastChar) { row++; if(row>=6){ row=0; col++; } }
+      else { lastChar=ch; row=0; col++; }
+      if(col < 100 && row < 6){
+        const td = table.rows[row].cells[col];
+        td.textContent = ch;
+        td.style.backgroundColor = bg;
+      }
+    }
+  }
+}
+
+function updateAllViews(){
+  updateMoneyLH1();
+  rebuildAll4Tables();
+  rebuildAll5Table();
+  updateBigRoadFromSource(bigRoadMain, mainTable, 6);
+  updateBigRoadFromSource(bigRoadResult, lhTable, 3);
+  updatePrediction();
+}
+
+/* ========== PREDICTION % ========== */
+function updatePrediction(){
+  if(!LH_PP || LH_PP.length===0){ predLH.innerHTML = ''; return; }
+  const nextIndex = currentIndex;
+  const nextChar = LH_PP[nextIndex % LH_PP.length];
+  // compute percent from lhTable ✓/✗ counts
+  let correct=0, total=0;
+  for(let r=0;r<3;r++){
+    for(let c=0;c<lhTable.rows[0].cells.length;c++){
+      const v = lhTable.rows[r].cells[c].textContent;
+      if(v==='✓') { correct++; total++; }
+      else if(v==='✗') { total++; }
+    }
+  }
+  const p = total ? Math.round(correct*100/total) : 0;
+  const conf = gameConfig[currentGame];
+  const opposite = (nextChar === conf.btn1) ? conf.btn2 : conf.btn1;
+  const bg1 = (nextChar === conf.btn1) ? conf.color1 : conf.color2;
+  const bg2 = (opposite === conf.btn1) ? conf.color1 : conf.color2;
+  predLH.innerHTML =
+  `<span class="predBadge predBlue" style="background:${bg1}">${nextChar} ${p}%</span>
+   <span style="font-weight:800;color:#1976d2">Theo X:</span>
+   <span class="predBadge predRed" style="background:${bg2};margin-left:8px">${opposite} ${100-p}%</span>`;
+}
+
+/* ========== SET PP (from select or clicked PP) ========== */
+function setPP(){
+  const p = lhSelect.value.trim();
+  if(!p) return;
+  LH_PP = p.split('');
+  document.getElementById('mainTitle') && (document.getElementById('mainTitle').textContent = "Phương pháp: "+p);
+  // recompute all marks for history
+  // clear derived tables first
+  createSubTable(lhTable,3);
+  createSubTable(lhTable2,4);
+  createSubTable(lhTable5,5);
+
+  recheckAll();
+  updateAllViews();
+}
+
+function applyCustomPP(){
+  const p = document.getElementById('customPP').value.trim().toUpperCase();
+  if(!p) { alert('Nhập PP!'); return; }
+  LH_PP = p.split('');
+  document.getElementById('mainTitle') && (document.getElementById('mainTitle').textContent = "Phương pháp (Tùy chỉnh): "+p);
+  createSubTable(lhTable,3);
+  createSubTable(lhTable2,4);
+  createSubTable(lhTable5,5);
+  recheckAll(); updateAllViews();
+}
+
+/* ========== AUTO QUÉT LOGIC ========== */
+/* runScan3() and runScan4() remain the same behavior as previous file.
+   Add runScan5() which simulates 6->3 then flatten to 5 rows and compute money via calcMoney5x.
+*/
+
+function runScan3(){
+  scanResultsDiv.innerHTML = '';
+  const count = parseInt(document.getElementById('scanCount').value) || 30;
+  const minP = parseInt(document.getElementById('scanMin').value) || 48;
+  const maxP = parseInt(document.getElementById('scanMax').value) || 52;
+
+  const candidates = gameConfig[currentGame].pp;
+  const results = [];
+
+  for(const candidate of candidates){
+    const mapped = buildMappedArray(candidate.split(''));
+    const temp3 = createEmptyMatrix(3, cols);
+    for(let i=0;i<inputHistory.length;i++){
+      const row = i % rows;
+      const col = Math.floor(i / rows);
+      const logicIndex = row + col*rows;
+      const ref = mapped[logicIndex % mapped.length];
+      const val = (inputHistory[i] === ref) ? '✓' : '✗';
+      const block = Math.floor(row/3);
+      const displayRow = row % 3;
+      const displayCol = col*2 + block;
+      if(displayCol < cols) temp3[displayRow][displayCol] = val;
+    }
+    // compute money row for temp3
+    const moneyRow = [];
+    for(let c=0;c<cols-1;c++){
+      const prev = [ temp3[0][c]||'', temp3[1][c]||'', temp3[2][c]||'' ];
+      if(prev.includes('') ) { moneyRow[c] = ''; continue; }
+      if(prev.every(v=>v==='✓') || prev.every(v=>v==='✗')) { moneyRow[c] = ''; continue; }
+      const vCount = prev.filter(x=>x==='✓').length;
+      const target = (vCount===1) ? '✓' : '✗';
+      const nextCol = [ temp3[0][c+1]||'', temp3[1][c+1]||'', temp3[2][c+1]||'' ];
+      if(nextCol.includes(target)) moneyRow[c] = '+1';
+      else moneyRow[c] = '-7';
+    }
+    let lastIdx = -1;
+    for(let c=0;c<moneyRow.length;c++) if(moneyRow[c] !== '') lastIdx = c;
+    if(lastIdx === -1) continue;
+    if(moneyRow[lastIdx] !== '-7') continue;
+
+    let correct=0, tot=0;
+    for(let r=0;r<3;r++){
+      for(let c=0;c<cols;c++){
+        const v = temp3[r][c];
+        if(v==='✓'){ correct++; tot++; }
+        else if(v==='✗'){ tot++; }
+      }
+    }
+    const p = tot ? Math.round(correct*100/tot) : 0;
+    if(p < minP || p > maxP) continue;
+    results.push({pp:candidate, val:'-7', percent:p});
+  }
+
+  if(results.length === 0){
+    scanResultsDiv.innerHTML = '<div style="color:#666">Không tìm thấy PP thỏa mãn.</div>';
+    return;
+  }
+  for(const r of results){
+    const el = document.createElement('div');
+    el.className = 'ppItem';
+    el.textContent = `${r.pp} (3h | val:${r.val} | ${r.percent}%)`;
+    el.onclick = ()=>{ applyScannedPP(r.pp); };
+    scanResultsDiv.appendChild(el);
+  }
+}
+
+function runScan4(){
+  scanResultsDiv.innerHTML = '';
+  const minP = parseInt(document.getElementById('scanMin').value) || 48;
+  const maxP = parseInt(document.getElementById('scanMax').value) || 52;
+  const candidates = gameConfig[currentGame].pp;
+  const results = [];
+
+  for(const candidate of candidates){
+    const mapped = buildMappedArray(candidate.split(''));
+    const temp3 = createEmptyMatrix(3, cols);
+    for(let i=0;i<inputHistory.length;i++){
+      const row = i % rows;
+      const col = Math.floor(i / rows);
+      const logicIndex = row + col*rows;
+      const ref = mapped[logicIndex % mapped.length];
+      const val = (inputHistory[i] === ref) ? '✓' : '✗';
+      const block = Math.floor(row/3);
+      const displayRow = row % 3;
+      const displayCol = col*2 + block;
+      if(displayCol < cols) temp3[displayRow][displayCol] = val;
+    }
+    const flat = [];
+    for(let c=0;c<cols;c++) for(let r=0;r<3;r++) { if(temp3[r][c]) flat.push(temp3[r][c]); }
+    const rows4 = createEmptyMatrix(4, cols);
+    for(let i=0;i<flat.length;i++){ const r=i%4, c=Math.floor(i/4); if(c<cols) rows4[r][c] = flat[i]; }
+    const money = [];
+    for(let c=0;c<cols;c++){
+      const colvals = [rows4[0][c]||'', rows4[1][c]||'', rows4[2][c]||'', rows4[3][c]||''];
+      if(colvals.includes('')) { money[c] = ''; continue; }
+      const allSame = colvals.every(x=>x===colvals[0]);
+      money[c] = allSame ? '-7' : '+1';
+    }
+    let last = -1;
+    for(let c=0;c<money.length;c++) if(money[c] !== '') last = c;
+    if(last === -1) continue;
+    if(money[last] !== '-7') continue;
+    let correct=0, tot=0;
+    for(let r=0;r<4;r++) for(let c=0;c<cols;c++){ const v = rows4[r][c]; if(v==='✓'){ correct++; tot++; } else if(v==='✗') tot++; }
+    const p = tot ? Math.round(correct*100/tot) : 0;
+    if(p < minP || p > maxP) continue;
+    results.push({pp:candidate, val:'-7', percent:p});
+  }
+
+  if(results.length === 0){
+    scanResultsDiv.innerHTML = '<div style="color:#666">Không tìm thấy PP thỏa mãn.</div>';
+    return;
+  }
+  for(const r of results){
+    const el = document.createElement('div');
+    el.className = 'ppItem';
+    el.textContent = `${r.pp} (4h | val:${r.val} | ${r.percent}%)`;
+    el.onclick = ()=>{ applyScannedPP(r.pp); };
+    scanResultsDiv.appendChild(el);
+  }
+}
+
+function runScan5(){
+  scanResultsDiv.innerHTML = '';
+  const minP = parseInt(document.getElementById('scanMin').value) || 40;
+  const maxP = parseInt(document.getElementById('scanMax').value) || 60;
+  const candidates = gameConfig[currentGame].pp;
+  const results = [];
+
+  for(const candidate of candidates){
+    const mapped = buildMappedArray(candidate.split(''));
+    // simulate 6->3
+    const temp3 = createEmptyMatrix(3, cols);
+    for(let i=0;i<inputHistory.length;i++){
+      const row = i % rows;
+      const col = Math.floor(i / rows);
+      const logicIndex = row + col*rows;
+      const ref = mapped[logicIndex % mapped.length];
+      const val = (inputHistory[i] === ref) ? '✓' : '✗';
+      const block = Math.floor(row/3);
+      const displayRow = row % 3;
+      const displayCol = col*2 + block;
+      if(displayCol < cols) temp3[displayRow][displayCol] = val;
+    }
+    // flatten then into 5 rows
+    const flat = [];
+    for(let c=0;c<cols;c++) for(let r=0;r<3;r++) { if(temp3[r][c]) flat.push(temp3[r][c]); }
+    const rows5 = createEmptyMatrix(5, cols);
+    for(let i=0;i<flat.length;i++){ const r=i%5, c=Math.floor(i/5); if(c<cols) rows5[r][c] = flat[i]; }
+
+    // compute money with 5-row rule (sen kẽ patterns => -7)
+    const money = [];
+    for(let c=0;c<cols;c++){
+      const colvals = [rows5[0][c]||'', rows5[1][c]||'', rows5[2][c]||'', rows5[3][c]||'', rows5[4][c]||''];
+      if(colvals.includes('')) { money[c] = ''; continue; }
+      const patA = ['✓','✗','✓','✗','✓'];
+      const patB = ['✗','✓','✗','✓','✗'];
+      const isA = colvals.every((v,i)=>v===patA[i]);
+      const isB = colvals.every((v,i)=>v===patB[i]);
+      money[c] = (isA||isB) ? '-7' : '+1';
+    }
+
+    let last = -1;
+    for(let c=0;c<money.length;c++) if(money[c] !== '') last = c;
+    if(last === -1) continue;
+    if(money[last] !== '-7') continue;
+
+    // percent: count ✓ / total in rows5
+    let correct=0, tot=0;
+    for(let r=0;r<5;r++) for(let c=0;c<cols;c++){ const v = rows5[r][c]; if(v==='✓'){ correct++; tot++; } else if(v==='✗') tot++; }
+    const p = tot ? Math.round(correct*100/tot) : 0;
+    if(p < minP || p > maxP) continue;
+
+    results.push({pp:candidate, val:'-7', percent:p});
+  }
+
+  if(results.length === 0){
+    scanResultsDiv.innerHTML = '<div style="color:#666">Không tìm thấy PP thỏa mãn.</div>';
+    return;
+  }
+  for(const r of results){
+    const el = document.createElement('div');
+    el.className = 'ppItem';
+    el.textContent = `${r.pp} (5h | val:${r.val} | ${r.percent}%)`;
+    el.onclick = ()=>{ applyScannedPP(r.pp); };
+    scanResultsDiv.appendChild(el);
+  }
+}
+
+function clearScanResults(){ scanResultsDiv.innerHTML = ''; }
+
+/* ========== HELPERS for Auto-Scan ========== */
+function buildMappedArray(baseSeq){
+  const total = rows * cols;
+  const arr = new Array(total).fill('');
+  if(!baseSeq || baseSeq.length === 0) return arr;
+  for(let i=0;i<total;i++){ arr[i] = baseSeq[i % baseSeq.length]; }
+  return arr;
+}
+
+function createEmptyMatrix(r,c){
+  const m = [];
+  for(let i=0;i<r;i++){ m[i] = new Array(c).fill(''); }
+  return m;
+}
+
+/* When user clicks a scanned PP item -> apply it immediately */
+function applyScannedPP(pp){
+  LH_PP = pp.split('');
+  // set select to this pp if exists
+  for(const opt of lhSelect.options) if(opt.value === pp){ lhSelect.value = pp; break; }
+  document.getElementById('mainTitle') && (document.getElementById('mainTitle').textContent = "Phương pháp: " + pp);
+
+  // clear derived tables then reapply
+  createSubTable(lhTable,3);
+  createSubTable(lhTable2,4);
+  createSubTable(lhTable5,5);
+
+  recheckAll();
+  updateAllViews();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ========== QLV MODULE ========== */
+let qlvBaseSystem = [1,2,5,11,23,48];
+let qlvLevel = 1;
+let qlvProfit = 0;
+let qlvLossAccum = 0;
+
+function qlvUpdateDisplay(){
+  const min = parseFloat(document.getElementById('qlvMin').value) || 1;
+  const idx = Math.max(0, qlvLevel - 1);
+  const currentBet = qlvBaseSystem[idx] * min;
+  document.getElementById('qlvLevelLabel').textContent = `Tay: ${qlvLevel} (cược ${currentBet})`;
+  document.getElementById('qlvProfit').textContent = qlvProfit;
+  document.getElementById('qlvMaxLoss').textContent = qlvBaseSystem.reduce((a,b)=>a+b) * min;
+  const target = parseFloat(document.getElementById('qlvTarget').value) || 0;
+  if(!isLocked && target>0 && qlvProfit >= target){ isLocked = true; alert('ĐẠT TARGET! DỪNG LẠI'); }
+  updateLockState();
+}
+
+function qlvLose(){
+  if(isLocked) return;
+  const min = parseFloat(document.getElementById('qlvMin').value) || 1;
+  const idx = Math.max(0, qlvLevel-1);
+  const bet = qlvBaseSystem[idx] * min;
+  qlvProfit -= bet; qlvLossAccum += bet;
+  if(qlvLevel < qlvBaseSystem.length) qlvLevel++;
+  qlvUpdateDisplay();
+}
+
+function qlvWin(){
+  if(isLocked) return;
+  const min = parseFloat(document.getElementById('qlvMin').value) || 1;
+  const idx = Math.max(0, qlvLevel-1);
+  const bet = qlvBaseSystem[idx] * min;
+  qlvProfit += bet;
+  qlvLevel = 1; qlvLossAccum = 0;
+  qlvUpdateDisplay();
+}
+
+function qlvResetManual(){
+  qlvLevel = 1; qlvProfit = 0; qlvLossAccum = 0; isLocked = false; qlvUpdateDisplay(); updateLockState();
+}
+
+function qlvApplySteps(){
+  const txt = document.getElementById('qlvSteps').value.trim();
+  if(!txt) return;
+  const parts = txt.split(/[,;\s]+/).map(x=>parseFloat(x)).filter(x=>!isNaN(x) && x>0);
+  if(parts.length === 0){ alert('Chuỗi tay không hợp lệ'); return; }
+  qlvBaseSystem = parts;
+  if(qlvLevel > qlvBaseSystem.length) qlvLevel = qlvBaseSystem.length;
+  qlvUpdateDisplay();
+}
+
+/* ========== UI Helper ========== */
+function updateLockState(){
+  document.getElementById('btn1').disabled = isLocked;
+  document.getElementById('btn2').disabled = isLocked;
+  document.getElementById('qlvBtnW').disabled = isLocked;
+  document.getElementById('qlvBtnL').disabled = isLocked;
+}
+
+/* ========== LOAD / SAVE STATE (optional) ========== */
+function saveState(){
+  const state = { inputHistory, currentIndex, LH_PP, currentGame };
+  localStorage.setItem('sohocthanbi_state', JSON.stringify(state));
+}
+function loadState(){
+  const raw = localStorage.getItem('sohocthanbi_state');
+  if(!raw) return;
+  try{
+    const s = JSON.parse(raw);
+    inputHistory = s.inputHistory||[];
+    currentIndex = s.currentIndex||0;
+    LH_PP = s.LH_PP||[];
+    currentGame = s.currentGame||currentGame;
+    document.getElementById('gameSelect').value = currentGame;
+    populatePPSelect();
+    recheckAll();
+    updateAllViews();
+  }catch(e){}
+}
+
+/* auto save periodically */
+setInterval(()=>{ saveState(); }, 4000);
+
+/* expose some for debug */
+window.runScan3 = runScan3;
+window.runScan4 = runScan4;
+window.runScan5 = runScan5;
+window.applyScannedPP = applyScannedPP;
+
+</script>
+</body>
+</html>
