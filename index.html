@@ -19,30 +19,86 @@
   * { box-sizing: border-box; }
   body {
     font-family: Arial, Helvetica, sans-serif;
-    padding: 12px;
+    padding: 6px 8px 50px 8px;
     background: var(--bg);
     color: var(--ink);
     max-width: 960px;
     margin: 0 auto;
-    padding-bottom: 60px;
   }
-  h2 { margin: 4px 0 10px 0; }
-  h3 { margin: 10px 0 6px 0; font-weight: 700; }
-  .flex-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  h2 { margin: 2px 0 6px 0; font-size: 16px; }
+  h3 { margin: 6px 0 4px 0; font-weight: 700; font-size: 13.5px; }
+  .flex-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
 
-  /* Hàng nút bấm chính */
-  .topBtns { display: flex; gap: 6px; margin-bottom: 6px; align-items: center; flex-wrap: nowrap; }
+  /* Thanh ghim cố định (Sticky HUD) gọn 3 hàng chuẩn xác */
+  .stickyHud {
+    position: sticky;
+    top: 0;
+    z-index: 999;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(6px);
+    padding: 6px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+    margin-bottom: 8px;
+  }
+  .hudRow1 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .hudRow1Left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .hudRow1 select {
+    padding: 4px 7px;
+    font-size: 13px;
+    font-weight: 700;
+    height: 36px;
+    border-radius: 7px;
+  }
+  .offsetGroup {
+    display: inline-flex;
+    gap: 5px;
+  }
+  .btnL {
+    padding: 0 11px;
+    min-width: 38px;
+    height: 36px;
+    border-radius: 7px;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 13.5px;
+    color: #1e293b;
+  }
+  .btnL.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+
+  /* Hàng 2: Lưới nút nhập kết quả + giả lập gọn 1 hàng */
+  .hudBtnsGrid {
+    display: grid;
+    grid-template-columns: 1.25fr 1.25fr 0.72fr 0.72fr 0.85fr 0.95fr;
+    gap: 4px;
+    margin-bottom: 5px;
+  }
   .bigBtn {
-    flex: 1;
-    height: 52px;
-    border-radius: 8px;
+    height: 40px;
+    border-radius: 7px;
     border: none;
     color: #fff;
-    font-weight: 700;
-    font-size: 18px;
+    font-weight: 800;
+    font-size: 16px;
     cursor: pointer;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.12);
-    min-width: 50px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.14);
+    padding: 0 2px;
     transition: opacity 0.15s ease, filter 0.15s ease;
   }
   .bigBtn:disabled {
@@ -51,105 +107,58 @@
     cursor: not-allowed;
     box-shadow: none;
   }
-  .btnDel { font-size: 13px; padding: 0 4px; }
-
-  /* Hàng nút giả lập ?P / ?B cùng màu nhưng nhỏ hơn */
-  .simBtns { display: flex; gap: 6px; margin-bottom: 10px; align-items: center; }
   .simBtn {
-    flex: 1;
-    height: 36px;
+    height: 40px;
     border-radius: 7px;
-    border: none;
+    border: 1.5px dashed rgba(255,255,255,0.65);
     color: #fff;
     font-weight: 800;
-    font-size: 14px;
+    font-size: 13px;
     cursor: pointer;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.14);
-    opacity: 0.94;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+    padding: 0 2px;
   }
-  .simBtn:active { transform: scale(0.98); }
-  .simSpacer { flex: 2; }
+  .simBtn:active, .bigBtn:active { transform: scale(0.97); }
+  .btnDel { font-size: 11.5px; font-weight: 700; }
 
-  .btnL { padding: 6px 14px; border-radius: 6px; border: 1px solid #ccc; background: #fff; cursor: pointer; font-weight: 700; color: #222; }
-  .btnL.active { background: #333; color: #fff; border-color: #333; }
-  .panel { background: var(--card); padding: 12px; border-radius: 8px; border: 1px solid var(--line); margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-  input[type="number"], input[type="text"], select, textarea {
-    padding: 6px 8px;
-    border-radius: 6px;
-    border: 1px solid #cbd5e1;
-    font-size: 14px;
-    background: #fff;
-    color: #111;
-  }
-
-  .table-container { overflow-x: auto; width: 100%; border: 1px solid #ccc; background: #fff; border-radius: 4px; margin-bottom: 8px; scroll-behavior: smooth; }
-  table { border-collapse: collapse; table-layout: fixed; }
-  td { width: 26px; height: 26px; text-align: center; vertical-align: middle; border: 1px solid #eee; font-weight: 700; font-size: 12px; }
-  .dot { display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; margin: auto; color: #fff; }
-  .sim-highlight { outline: 2px solid #000; outline-offset: -2px; }
-
-  .correct { background: #cfe9ff; color: #000; }
-  .wrong { background: #ffe78a; color: #000; }
-
-  /* Bảng Cầu Đúng / Sai 6 hàng (Road map) */
-  .wl-dot-win {
-    display: flex; align-items: center; justify-content: center;
-    width: 22px; height: 22px; border-radius: 50%; margin: auto;
-    background: #16a34a; color: #fff; font-weight: 800; font-size: 12px;
-  }
-  .wl-dot-loss {
-    display: flex; align-items: center; justify-content: center;
-    width: 22px; height: 22px; border-radius: 50%; margin: auto;
-    background: #dc2626; color: #fff; font-weight: 800; font-size: 12px;
-  }
-  .wl-header-bar {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 8px; flex-wrap: wrap; margin: 10px 0 6px 0;
-  }
-  .wl-badge-info {
-    font-size: 12px; font-weight: 800; color: #0f172a;
-    background: #f1f5f9; border: 1px solid #cbd5e1;
-    padding: 4px 9px; border-radius: 6px;
-  }
-
-  /* Khối lệnh cược chính khớp QLV */
+  /* Hàng 3: Khối lệnh cược chính gọn 1 dòng */
   .mainOrderCard {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-    background: #ffffff;
-    border: 2px solid #cbd5e1;
-    border-radius: 10px;
-    padding: 10px 12px;
-    margin-bottom: 10px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    gap: 6px;
+    flex-wrap: nowrap;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 4px 8px;
+  }
+  .orderLeftGroup {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
   }
   .predBadge {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 14px;
-    border-radius: 8px;
+    padding: 4px 10px;
+    border-radius: 6px;
     color: #fff;
     font-weight: 800;
-    font-size: 18px;
-  }
-  .orderInfoChips {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
+    font-size: 14px;
+    white-space: nowrap;
   }
   .orderChip {
-    background: #f1f5f9;
+    background: #ffffff;
     border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    padding: 6px 10px;
-    font-size: 14px;
+    border-radius: 6px;
+    padding: 3px 7px;
+    font-size: 12px;
     font-weight: 800;
     color: #0f172a;
+    white-space: nowrap;
   }
   .orderChip.money {
     background: #fef3c7;
@@ -161,25 +170,171 @@
     border-color: #ef4444;
     color: #991b1b;
   }
+  .orderMetaRight {
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    white-space: nowrap;
+    text-align: right;
+  }
 
-  /* Các nút Auto Quét Cầu Đúng Sai */
-  .scanPatternBar {
+  .panel { background: var(--card); padding: 10px; border-radius: 8px; border: 1px solid var(--line); margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  input[type="number"], input[type="text"], select, textarea {
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    font-size: 14px;
+    background: #fff;
+    color: #111;
+  }
+
+  /* Bảng cầu rộng thoáng, tối ưu diện tích xem */
+  .boardSection {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 6px;
+    margin-bottom: 8px;
+  }
+  .boardHeader {
     display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .boardHeader h3 {
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #1e293b;
+  }
+  .boardStatPill {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #0f172a;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    padding: 2px 7px;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+  .table-container {
+    overflow-x: auto;
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    border-radius: 4px;
+    margin-bottom: 0;
+    scroll-behavior: smooth;
+  }
+  table { border-collapse: collapse; table-layout: fixed; }
+  td { width: 28px; height: 28px; text-align: center; vertical-align: middle; border: 1px solid #e2e8f0; font-weight: 700; font-size: 12px; }
+  .dot { display: flex; align-items: center; justify-content: center; width: 23px; height: 23px; border-radius: 50%; margin: auto; color: #fff; font-size: 12px; }
+  .sim-highlight { outline: 2.5px solid #0f172a; outline-offset: -2px; }
+
+  .correct { background: #dbeafe; color: #000; }
+  .wrong { background: #fef3c7; color: #000; }
+
+  .wl-dot-win {
+    display: flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%; margin: auto;
+    background: #22c55e; color: #fff; font-weight: 800; font-size: 12px;
+  }
+  .wl-dot-loss {
+    display: flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%; margin: auto;
+    background: #facc15; color: #1e293b; font-weight: 800; font-size: 12px;
+    border: 1px solid #eab308;
+  }
+
+  /* Lưới 2 cột cho bảng PP 3 hàng & PP ngược màu 4 hàng trên màn hình rộng, xếp dọc gọn trên điện thoại */
+  .ppBoardsGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  @media (max-width: 640px) {
+    .ppBoardsGrid { grid-template-columns: 1fr; gap: 6px; }
+  }
+  .ppBoardsGrid .boardSection { margin-bottom: 0; }
+
+  /* Các nút Auto Quét Cầu Đúng Sai gọn nhẹ */
+  .scanCompactPanel {
+    padding: 7px 8px;
+    margin-bottom: 8px;
+  }
+  .scanTopRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: 6px;
     flex-wrap: wrap;
-    margin-top: 8px;
-    padding-top: 8px;
+  }
+  .scanTitleLabel {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #1e293b;
+    white-space: nowrap;
+  }
+  .scanControlsInline {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+  .scanPctLbl {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #334155;
+    white-space: nowrap;
+  }
+  .scanPctLbl input {
+    width: 40px;
+    height: 26px;
+    padding: 2px 4px;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    border-radius: 5px;
+  }
+  .btnMiniScan {
+    height: 26px;
+    padding: 0 8px;
+    border-radius: 5px;
+    border: none;
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .scanPatternBar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    margin-top: 6px;
+    padding-top: 6px;
     border-top: 1px dashed #cbd5e1;
   }
+  @media (min-width: 640px) {
+    .scanPatternBar { grid-template-columns: repeat(9, 1fr); }
+  }
   .btnPatternScan {
-    padding: 7px 11px;
-    border-radius: 7px;
-    border: 1.5px solid #cbd5e1;
+    padding: 5px 2px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
     background: #f8fafc;
     color: #0f172a;
     font-weight: 800;
-    font-size: 13px;
+    font-size: 11.5px;
     cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
     transition: all 0.15s ease;
   }
   .btnPatternScan:hover {
@@ -189,16 +344,16 @@
     background: #0f172a;
     color: #fff;
     border-color: #0f172a;
-    box-shadow: 0 2px 5px rgba(15,23,42,0.22);
+    box-shadow: 0 1px 4px rgba(15,23,42,0.22);
   }
   .scanModeStatus {
-    margin-top: 8px;
-    font-size: 12.5px;
+    margin-top: 6px;
+    font-size: 11.5px;
     font-weight: 700;
     color: #1e293b;
     background: #f1f5f9;
-    padding: 6px 10px;
-    border-radius: 6px;
+    padding: 5px 8px;
+    border-radius: 5px;
     display: none;
   }
 
@@ -525,79 +680,98 @@
 </head>
 <body>
 
-<h2>Sohocthanbi 5GAME — & QLV</h2>
+<div class="stickyHud">
+  <div class="hudRow1">
+    <div class="hudRow1Left">
+      <select id="gameSelect" onchange="changeGame()">
+        <option value="Baccarat">Baccarat</option>
+        <option value="CL 2 Màu">CL 2 Màu</option>
+        <option value="Long/Hổ">Long/Hổ</option>
+        <option value="Tài Xỉu">Tài Xỉu</option>
+        <option value="Chẵn/Lẻ">Chẵn/Lẻ</option>
+      </select>
+      <div class="offsetGroup">
+        <button id="btnL0" class="btnL active" onclick="changeOffset(0)">L0</button>
+        <button id="btnL1" class="btnL" onclick="changeOffset(1)">L1</button>
+        <button id="btnL2" class="btnL" onclick="changeOffset(2)">L2</button>
+        <button id="btnL3" class="btnL" onclick="changeOffset(3)">L3</button>
+      </div>
+    </div>
 
-<div class="flex-row">
-  <select id="gameSelect" onchange="changeGame()">
-    <option value="Baccarat">Baccarat</option>
-    <option value="CL 2 Màu">CL 2 Màu (C-Xanh, L-Đỏ)</option>
-    <option value="Long/Hổ">Long/Hổ</option>
-    <option value="Tài Xỉu">Tài Xỉu</option>
-    <option value="Chẵn/Lẻ">Chẵn/Lẻ</option>
-  </select>
-  <div style="margin-left: 10px;">
-    <b>Độ trễ:</b>
-    <button id="btnL0" class="btnL active" onclick="changeOffset(0)">L0</button>
-    <button id="btnL1" class="btnL" onclick="changeOffset(1)">L1</button>
-    <button id="btnL2" class="btnL" onclick="changeOffset(2)">L2</button>
-    <button id="btnL3" class="btnL" onclick="changeOffset(3)">L3</button>
+  </div>
+
+  <div class="hudBtnsGrid">
+    <button id="btn1" class="bigBtn" onclick="addNumber(currentGameBtn1)"></button>
+    <button id="btn2" class="bigBtn" onclick="addNumber(currentGameBtn2)"></button>
+    <button type="button" id="simBtn1" class="simBtn" onclick="previewNextOutcome(currentGameBtn1)">?P</button>
+    <button type="button" id="simBtn2" class="simBtn" onclick="previewNextOutcome(currentGameBtn2)">?B</button>
+    <button class="bigBtn btnDel" style="background:#FF8C00" onclick="deleteLast()">Xóa 1</button>
+    <button class="bigBtn btnDel" style="background:#8B0000" onclick="clearAll()">Xóa bàn</button>
+  </div>
+
+  <div id="predLH"></div>
+</div>
+
+<div class="boardSection">
+  <div class="boardHeader">
+    <h3>Cầu 6 hàng (Bảng chính)</h3>
+    <span class="boardStatPill" id="mainCountBadge">0 ván</span>
+  </div>
+  <div class="table-container" id="containerMain"><table id="mainTable"></table></div>
+</div>
+
+<div class="ppBoardsGrid">
+  <div class="boardSection">
+    <div class="boardHeader">
+      <h3>PP (3 hàng)</h3>
+      <span class="boardStatPill">Tổng: <span id="totalLH">0</span></span>
+    </div>
+    <div class="table-container" id="containerPP1"><table id="lhTable"></table></div>
+  </div>
+
+  <div class="boardSection">
+    <div class="boardHeader">
+      <h3>PP ngược màu (4 hàng)</h3>
+      <span class="boardStatPill">Tổng: <span id="totalLH2">0</span></span>
+    </div>
+    <div class="table-container" id="containerPP2"><table id="lhTable2"></table></div>
   </div>
 </div>
 
-<div class="topBtns">
-  <button id="btn1" class="bigBtn" onclick="addNumber(currentGameBtn1)"></button>
-  <button id="btn2" class="bigBtn" onclick="addNumber(currentGameBtn2)"></button>
-  <button class="bigBtn btnDel" style="background:#FF8C00" onclick="deleteLast()">Xóa 1</button>
-  <button class="bigBtn btnDel" style="background:#8B0000" onclick="clearAll()">Xóa bàn</button>
+<div class="boardSection">
+  <div class="boardHeader">
+    <h3>Cầu Đúng / Sai 6 hàng</h3>
+    <span id="wlRoadStats" class="boardStatPill">✓ 0 | ✗ 0</span>
+  </div>
+  <div class="table-container" id="containerWLRoad"><table id="wlRoadTable"></table></div>
 </div>
 
-<div class="simBtns">
-  <button type="button" id="simBtn1" class="simBtn" onclick="previewNextOutcome(currentGameBtn1)">?P</button>
-  <button type="button" id="simBtn2" class="simBtn" onclick="previewNextOutcome(currentGameBtn2)">?B</button>
-  <div class="simSpacer"></div>
-</div>
-
-<div id="predLH"></div>
-
-<h3>Cầu 6 hàng (Bảng chính)</h3>
-<div class="table-container" id="containerMain"><table id="mainTable"></table></div>
-
-<h3>PP (3 hàng)</h3>
-<div class="table-container" id="containerPP1"><table id="lhTable"></table></div>
-<div style="font-weight:700; margin-bottom: 10px;">Tổng tiền pp1: <span id="totalLH">0</span></div>
-
-<h3>PP ngược màu (4 hàng)</h3>
-<div class="table-container" id="containerPP2"><table id="lhTable2"></table></div>
-<div style="font-weight:700; margin-bottom: 10px;">Tổng tiền pp2: <span id="totalLH2">0</span></div>
-
-<div class="wl-header-bar">
-  <h3 style="margin:0;">Cầu Đúng / Sai 6 hàng (Soi nhịp 1-1, 2-1, 2-2, 3-1, 1-2-3, Đối xứng)</h3>
-  <span id="wlRoadStats" class="wl-badge-info">Đúng (✓): 0 | Sai (✗): 0</span>
-</div>
-<div class="table-container" id="containerWLRoad"><table id="wlRoadTable"></table></div>
-
-<div class="panel">
-  <h3>Auto Quét PP & Cầu Đúng Sai</h3>
-  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-    <div>% Min: <input id="scanMin" type="number" value="45" style="width:52px"></div>
-    <div>% Max: <input id="scanMax" type="number" value="55" style="width:52px"></div>
-    <button id="btnScan3" onclick="runScan(3)" style="background:#1976d2;color:#fff;padding:8px 12px;border-radius:6px;border:none;font-weight:700;cursor:pointer">Quét 3h</button>
-    <button id="btnScan4" onclick="runScan(4)" style="background:#FF8C00;color:#fff;padding:8px 12px;border-radius:6px;border:none;font-weight:700;cursor:pointer">Quét 4h</button>
+<div class="panel scanCompactPanel">
+  <div class="scanTopRow">
+    <span class="scanTitleLabel">Auto Quét PP</span>
+    <div class="scanControlsInline">
+      <label class="scanPctLbl">%Min <input id="scanMin" type="number" value="45"></label>
+      <label class="scanPctLbl">%Max <input id="scanMax" type="number" value="55"></label>
+      <button id="btnScan3" class="btnMiniScan" onclick="runScan(3)" style="background:#1976d2;">Quét 3h</button>
+      <button id="btnScan4" class="btnMiniScan" onclick="runScan(4)" style="background:#FF8C00;">Quét 4h</button>
+    </div>
   </div>
 
   <div class="scanPatternBar">
-    <button type="button" class="btnPatternScan" id="btnPat_11" onclick="runPatternScan('11')">Quét 1 1</button>
-    <button type="button" class="btnPatternScan" id="btnPat_21" onclick="runPatternScan('21')">Quét 2 1</button>
-    <button type="button" class="btnPatternScan" id="btnPat_22" onclick="runPatternScan('22')">Quét 2 2</button>
-    <button type="button" class="btnPatternScan" id="btnPat_31" onclick="runPatternScan('31')">Quét 3 1</button>
-    <button type="button" class="btnPatternScan" id="btnPat_123" onclick="runPatternScan('123')">Quét 1 2 3</button>
-    <button type="button" class="btnPatternScan" id="btnPat_sym" onclick="runPatternScan('sym')">Quét đối xứng</button>
-    <button type="button" class="btnPatternScan" id="btnPat_miss" onclick="runPatternScan('miss')">Quét mít dài</button>
-    <button type="button" class="btnPatternScan" id="btnPat_pin" onclick="runPatternScan('pin')">Quét pin dài</button>
+    <button type="button" class="btnPatternScan active-scan" id="btnPat_auto" onclick="resetToAutoPP()">Auto PP</button>
+    <button type="button" class="btnPatternScan" id="btnPat_11" onclick="runPatternScan('11')">1 - 1</button>
+    <button type="button" class="btnPatternScan" id="btnPat_21" onclick="runPatternScan('21')">2 - 1</button>
+    <button type="button" class="btnPatternScan" id="btnPat_22" onclick="runPatternScan('22')">2 - 2</button>
+    <button type="button" class="btnPatternScan" id="btnPat_31" onclick="runPatternScan('31')">3 - 1</button>
+    <button type="button" class="btnPatternScan" id="btnPat_123" onclick="runPatternScan('123')">1 - 2 - 3</button>
+    <button type="button" class="btnPatternScan" id="btnPat_sym" onclick="runPatternScan('sym')">Đối xứng</button>
+    <button type="button" class="btnPatternScan" id="btnPat_miss" onclick="runPatternScan('miss')">Mít dài</button>
+    <button type="button" class="btnPatternScan" id="btnPat_pin" onclick="runPatternScan('pin')">Pin dài</button>
   </div>
 
   <div id="scanModeStatus" class="scanModeStatus"></div>
-  <div id="scanResults" style="margin-top:8px;"></div>
+  <div id="multiOffsetScanBox" style="display:none;margin-top:6px;"></div>
+  <div id="scanResults" style="margin-top:6px;"></div>
 </div>
 
 <!-- =========================================================
@@ -862,7 +1036,7 @@ let previewChar = null;
 let previewTimer = null;
 let currentMainPred = null;
 let qlvUndoStack = [];
-let activeScanState = null; // { type: '3h'|'4h'|'pattern', mode: string }
+let activeScanState = null;
 
 function buildDistinctPP(rawList, minHammingDist = 3, maxCount = 16) {
   const unique = Array.from(new Set(rawList));
@@ -962,527 +1136,164 @@ function previewNextOutcome(ch) {
   }, 500);
 }
 
+function syncScanModeUI(modeKey, labelText) {
+  // Đã bỏ dropdown nhanh trên thanh ghim để gọn giao diện
+}
+
+function setOffsetButtonActive(val) {
+  document.querySelectorAll('.btnL').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('btnL' + val);
+  if (btn) btn.classList.add('active');
+}
+
+function resetToAutoPP() {
+  clearPreview();
+  activeScanState = { type: 'auto', mode: 'auto', scope: 'manual' };
+  setActivePatternButton('auto');
+  syncScanModeUI('auto', 'Auto PP');
+  const statusEl = document.getElementById('scanModeStatus');
+  if (statusEl) statusEl.style.display = 'none';
+  const boxEl = document.getElementById('multiOffsetScanBox');
+  if (boxEl) { boxEl.style.display = 'none'; boxEl.innerHTML = ''; }
+  document.getElementById('scanResults').innerHTML = '';
+  autoPickBestPP();
+}
+
+function onQuickScanSelectChange(val) {
+  if (val === 'auto') resetToAutoPP();
+  else if (val === '3h') runScan(3);
+  else if (val === '4h') runScan(4);
+  else runPatternScan(val, false, 'all');
+}
+
 function changeOffset(val) {
   clearPreview();
   currentOffset = val;
-  document.querySelectorAll('.btnL').forEach(b => b.classList.remove('active'));
-  document.getElementById('btnL'+val).classList.add('active');
+  setOffsetButtonActive(val);
   refreshAll();
+
   if (activeScanState && activeScanState.type === 'pattern') {
-    runPatternScan(activeScanState.mode, true);
+    runPatternScan(activeScanState.mode, false, 'manual');
+  } else if (activeScanState && (activeScanState.type === '3h' || activeScanState.type === '4h')) {
+    runScan(activeScanState.type === '3h' ? 3 : 4);
   } else {
+    activeScanState = { type: 'auto', mode: 'auto', scope: 'manual' };
+    syncScanModeUI('auto', 'Auto PP');
     autoPickBestPP();
   }
 }
 
-function renderWinLossRoad(effHistory, hasSim) {
-  const wlTable = document.getElementById('wlRoadTable');
-  const statsEl = document.getElementById('wlRoadStats');
-  wlTable.innerHTML = '';
-
-  let wlSeq = [];
-  let winCount = 0;
-  let lossCount = 0;
-
-  if (LH_PP.length && effHistory.length) {
-    effHistory.forEach((char, idx) => {
-      const isWin = (char === LH_PP[idx % LH_PP.length]);
-      if (isWin) winCount++;
-      else lossCount++;
-      wlSeq.push(isWin ? '✓' : '✗');
-    });
-  }
-
-  let grid = Array.from({ length: rows }, () => Array(maxCols).fill(null));
-  let curR = 0, curC = 0;
-  let simR = -1, simC = -1;
-  const lastIdx = wlSeq.length - 1;
-
-  wlSeq.forEach((status, idx) => {
-    if (idx > 0 && status !== wlSeq[idx - 1]) {
-      curC++;
-      curR = 0;
-    } else if (idx > 0) {
-      if (curR + 1 < rows && grid[curR + 1][curC] === null) curR++;
-      else curC++;
-    }
-    if (curC < maxCols) {
-      grid[curR][curC] = status;
-      if (hasSim && idx === lastIdx) {
-        simR = curR;
-        simC = curC;
-      }
-    }
-  });
-
-  for (let r = 0; r < rows; r++) {
-    const tr = document.createElement('tr');
-    for (let c = 0; c <= Math.max(curC, 25); c++) {
-      const td = document.createElement('td');
-      if (grid[r][c]) {
-        const span = document.createElement('span');
-        const isW = (grid[r][c] === '✓');
-        span.className = (isW ? 'wl-dot-win' : 'wl-dot-loss') + (r === simR && c === simC ? ' sim-highlight' : '');
-        span.textContent = grid[r][c];
-        td.appendChild(span);
-      }
-      tr.appendChild(td);
-    }
-    wlTable.appendChild(tr);
-  }
-
-  if (statsEl) {
-    const runs = compressRuns(wlSeq);
-    const tailSummary = runs.slice(-5).map(r => `${r.len}${r.val}`).join(' ');
-    statsEl.textContent = wlSeq.length
-      ? `Đúng (✓): ${winCount} | Sai (✗): ${lossCount}${tailSummary ? ' • Nhịp cuối: ' + tailSummary : ''}`
-      : 'Đúng (✓): 0 | Sai (✗): 0';
-  }
-}
-
-function refreshAll() {
-  const workingHistory = previewChar ? inputHistory.concat([previewChar]) : inputHistory;
-  const effHistory = workingHistory.slice(currentOffset);
-  const lastIdx = effHistory.length - 1;
-  const hasSim = Boolean(previewChar && effHistory.length > 0);
-
-  const conf = gameConfig[currentGame];
-  const mainT = document.getElementById('mainTable');
-  mainT.innerHTML = '';
-  let grid = Array.from({ length: rows }, () => Array(maxCols).fill(null));
-  let curR = 0, curC = 0;
-  let simR = -1, simC = -1;
-
-  effHistory.forEach((char, idx) => {
-    if (idx > 0 && char !== effHistory[idx - 1]) { curC++; curR = 0; }
-    else if (idx > 0) { if (curR + 1 < rows && grid[curR+1][curC] === null) curR++; else curC++; }
-    if (curC < maxCols) {
-      grid[curR][curC] = char;
-      if (hasSim && idx === lastIdx) {
-        simR = curR;
-        simC = curC;
-      }
-    }
-  });
-
-  for (let r = 0; r < rows; r++) {
-    let tr = document.createElement('tr');
-    for (let c = 0; c <= Math.max(curC, 25); c++) {
-      let td = document.createElement('td');
-      if (grid[r][c]) {
-        let span = document.createElement('span');
-        span.className = 'dot' + (r === simR && c === simC ? ' sim-highlight' : '');
-        span.textContent = grid[r][c];
-        span.style.backgroundColor = (grid[r][c] === conf.btn1) ? conf.color1 : conf.color2;
-        if (conf.color2 === '#FFD54F' && grid[r][c] === 'H') span.style.color = '#000';
-        else span.style.color = '#fff';
-        td.appendChild(span);
-      }
-      tr.appendChild(td);
-    }
-    mainT.appendChild(tr);
-  }
-
-  renderWinLossRoad(effHistory, hasSim);
-  renderPPStandard(3, 'lhTable', 'totalLH', effHistory, hasSim);
-  renderPPStandard(4, 'lhTable2', 'totalLH2', effHistory, hasSim);
-  updatePrediction(effHistory);
-  renderQLV();
-  syncInputLockState();
-  setTimeout(autoScrollRight, 30);
-}
-
-function renderPPStandard(rs, tableId, totalId, effHistory, hasSim) {
-  const table = document.getElementById(tableId); table.innerHTML = '';
-  const displayCols = Math.max(Math.ceil(effHistory.length / rs) + 5, 25);
-  for(let r=0; r<rs; r++) {
-    let tr = document.createElement('tr');
-    for(let c=0; c<displayCols; c++) tr.appendChild(document.createElement('td'));
-    table.appendChild(tr);
-  }
-  let blank = document.createElement('tr');
-  for(let c=0; c<displayCols; c++){ let td=document.createElement('td'); td.className='blank'; blank.appendChild(td); }
-  table.appendChild(blank);
-  let moneyRow = document.createElement('tr');
-  for(let c=0; c<displayCols; c++) moneyRow.appendChild(document.createElement('td'));
-  table.appendChild(moneyRow);
-  if(!LH_PP.length) return;
-  let sum = 0;
-  const lastIdx = effHistory.length - 1;
-  effHistory.forEach((char, idx) => {
-    const res = (char === LH_PP[idx % LH_PP.length]) ? '✓' : '✗';
-    const r = idx % rs, c = Math.floor(idx / rs);
-    if(c < displayCols) {
-      const td = table.rows[r].cells[c];
-      td.textContent = res;
-      td.className = ((res === '✓') ? 'correct' : 'wrong') + (hasSim && idx === lastIdx ? ' sim-highlight' : '');
-    }
-  });
-  for(let c=0; c<displayCols; c++) {
-    let col = []; for(let r=0; r<rs; r++) col.push(table.rows[r].cells[c].textContent);
-    if(col.includes('')) continue;
-    if(col.every(v => v === col[0])) { sum -= 7; table.rows[rs+1].cells[c].textContent = '-7'; table.rows[rs+1].cells[c].style.color = 'red'; }
-    else { sum += 1; table.rows[rs+1].cells[c].textContent = '+1'; table.rows[rs+1].cells[c].style.color = 'green'; }
-  }
-  document.getElementById(totalId).textContent = sum;
-}
-
-function autoPickBestPP() {
-  const effHistory = inputHistory.slice(currentOffset);
-  if(!effHistory.length) return;
-  let best = null;
-  gameConfig[currentGame].pp.forEach(ppStr => {
-    let win = 0, flat = [];
-    effHistory.forEach((char, idx) => {
-      let isW = (char === ppStr[idx % ppStr.length]);
-      if(isW) win++; flat.push(isW?'✓':'✗');
-    });
-    let money = 0;
-    for(let i=0; i<Math.floor(flat.length/4); i++) {
-      let col = flat.slice(i*4, (i+1)*4);
-      if(col.every(v => v === col[0])) money -= 7; else money += 1;
-    }
-    let rate = Math.round((win / effHistory.length) * 100);
-    let lastMissIdx1 = (flat.length % 4 === 1 && flat[flat.length-1] === '✗') ? 1 : 0;
-    let score = money * 100 + (100 - Math.abs(50 - rate)) + (lastMissIdx1 * 500);
-    if(!best || score > best.score) best = { ppStr, score };
-  });
-  if(best) { LH_PP = best.ppStr.split(''); refreshAll(); }
-}
-
-function updatePrediction(effHistory) {
-  const predDiv = document.getElementById('predLH');
-  if(!qlvState.steps.length) qlvState.steps = parseStepsInput();
-  const stake = qlvState.steps[qlvState.stepIdx] || qlvState.steps[0];
-  const stepNum = qlvState.stepIdx + 1;
-  const totalSteps = qlvState.steps.length;
-
-  if(!LH_PP.length) {
-    currentMainPred = null;
-    predDiv.innerHTML = `
-      <div class="mainOrderCard">
-        <span style="font-weight:700;color:#64748b;">Chưa chọn PP</span>
-        <div class="orderInfoChips">
-          <span class="orderChip">Tay ${stepNum}/${totalSteps}</span>
-          <span class="orderChip money">Tiền: ${stake}k</span>
-        </div>
-      </div>`;
-    return;
-  }
-
-  let win = 0;
-  effHistory.forEach((char, idx) => { if(char === LH_PP[idx % LH_PP.length]) win++; });
-  const rate = effHistory.length ? Math.round((win / effHistory.length) * 100) : 0;
-  const next = LH_PP[effHistory.length % LH_PP.length];
-  if (!previewChar) currentMainPred = next;
-
-  const conf = gameConfig[currentGame];
-  const bg = next === conf.btn1 ? conf.color1 : conf.color2;
-  const txtColor = (conf.color2 === '#FFD54F' && next === 'H') ? '#000' : '#fff';
-
-  if (qlvState.locked) {
-    predDiv.innerHTML = `
-      <div class="mainOrderCard" style="border-color:#ef4444;background:#fef2f2;">
-        <span class="predBadge" style="background:${bg};color:${txtColor}">Cược: ${next} (${rate}%)</span>
-        <div class="orderInfoChips">
-          <span class="orderChip locked">🔒 ĐÃ KHÓA NHẬP (${qlvState.profit >= 0 ? '+' : ''}${qlvState.profit}k)</span>
-        </div>
-      </div>`;
-    return;
-  }
-
-  predDiv.innerHTML = `
-    <div class="mainOrderCard" style="border-color:${bg};">
-      <span class="predBadge" style="background:${bg};color:${txtColor}">Cược: ${next} (${rate}%)</span>
-      <div class="orderInfoChips">
-        <span class="orderChip">Tay ${stepNum} / ${totalSteps}</span>
-        <span class="orderChip money">Vào tiền: ${stake}k</span>
-      </div>
-    </div>`;
-}
-
-/* =========================================================
-   AUTO QUÉT CẦU ĐÚNG SAI: 1-1, 2-1, 2-2, 3-1, MÍT DÀI, PIN DÀI
-   (BỎ QUA BỘ LỌC % MIN/MAX — CHỈ LỌC THEO NHỊP CẦU ĐÚNG/SAI)
-   ========================================================= */
-function setActivePatternButton(modeKey) {
-  document.querySelectorAll('.btnPatternScan').forEach(btn => btn.classList.remove('active-scan'));
-  if (modeKey) {
-    const activeBtn = document.getElementById('btnPat_' + modeKey);
-    if (activeBtn) activeBtn.classList.add('active-scan');
-  }
-}
-
-function getWinLossSequence(ppStr, effHistory) {
-  const seq = [];
-  let win = 0;
-  for (let i = 0; i < effHistory.length; i++) {
-    const isW = (effHistory[i] === ppStr[i % ppStr.length]);
-    if (isW) win++;
-    seq.push(isW ? '✓' : '✗');
-  }
-  return { seq, win, rate: effHistory.length ? Math.round((win / effHistory.length) * 100) : 0 };
-}
-
-function compressRuns(seq) {
-  const runs = [];
-  for (const ch of seq) {
-    if (!runs.length || runs[runs.length - 1].val !== ch) {
-      runs.push({ val: ch, len: 1 });
-    } else {
-      runs[runs.length - 1].len++;
-    }
-  }
-  return runs;
-}
-
-function analyzePatternMetric(seq, mode) {
-  const n = seq.length;
-  if (!n) return { matched: false, score: 0, badge: '' };
-  const runs = compressRuns(seq);
-  const lastRun = runs[runs.length - 1];
-
-  if (mode === '11') {
-    let altLen = 1;
-    for (let i = n - 1; i > 0; i--) {
-      if (seq[i] !== seq[i - 1]) altLen++;
-      else break;
-    }
-    return {
-      matched: altLen >= 3,
-      score: altLen,
-      badge: `1-1 dài ${altLen} tay`
-    };
-  }
-
-  if (mode === '21') {
-    let cycleCount = 0;
-    let idx = runs.length - 1;
-    while (idx >= 1) {
-      const a = runs[idx].len;
-      const b = runs[idx - 1].len;
-      if ((a === 2 && b === 1) || (a === 1 && b === 2)) {
-        cycleCount += 2;
-        idx -= 2;
-      } else {
-        break;
-      }
-    }
-    if (cycleCount === 0 && runs.length >= 3) {
-      const r1 = runs[runs.length - 1].len;
-      const r2 = runs[runs.length - 2].len;
-      const r3 = runs[runs.length - 3].len;
-      if (r1 === 1 && r2 === 1 && r3 === 2) {
-        cycleCount = 2;
-      }
-    }
-    return {
-      matched: cycleCount >= 2,
-      score: cycleCount * 10 + (runs.length >= 2 ? runs[runs.length - 1].len + runs[runs.length - 2].len : 0),
-      badge: `Cầu 2-1 (${runs.slice(-4).map(r => r.len + r.val).join(' ')})`
-    };
-  }
-
-  if (mode === '22') {
-    let pairBlocks = 0;
-    let idx = runs.length - 1;
-    let partialTail = false;
-    if (idx >= 1 && runs[idx].len === 1 && runs[idx - 1].len === 2) {
-      partialTail = true;
-      idx -= 1;
-    }
-    while (idx >= 0 && runs[idx].len === 2) {
-      pairBlocks++;
-      idx--;
-    }
-    const effectiveUnits = pairBlocks * 2 + (partialTail ? 1 : 0);
-    return {
-      matched: pairBlocks >= 2 || (pairBlocks === 1 && partialTail && runs.length >= 3 && runs[runs.length - 3].len === 2),
-      score: effectiveUnits,
-      badge: `Cầu 2-2 (${runs.slice(-4).map(r => r.len + r.val).join(' ')})`
-    };
-  }
-
-  if (mode === '31') {
-    let cycleCount = 0;
-    let idx = runs.length - 1;
-    while (idx >= 1) {
-      const a = runs[idx].len;
-      const b = runs[idx - 1].len;
-      if ((a === 3 && b === 1) || (a === 1 && b === 3)) {
-        cycleCount += 2;
-        idx -= 2;
-      } else {
-        break;
-      }
-    }
-    if (cycleCount === 0 && runs.length >= 3) {
-      const r1 = runs[runs.length - 1].len;
-      const r2 = runs[runs.length - 2].len;
-      const r3 = runs[runs.length - 3].len;
-      if ((r1 <= 2 && r2 === 1 && r3 === 3) || (r1 === 1 && r2 === 3)) {
-        cycleCount = 2;
-      }
-    }
-    return {
-      matched: cycleCount >= 2,
-      score: cycleCount * 10 + lastRun.len,
-      badge: `Cầu 3-1 (${runs.slice(-4).map(r => r.len + r.val).join(' ')})`
-    };
-  }
-
-  if (mode === 'miss') {
-    const missLen = lastRun.val === '✗' ? lastRun.len : 0;
-    return {
-      matched: missLen >= 2,
-      score: missLen,
-      badge: `Mít ${missLen} tay`
-    };
-  }
-
-  if (mode === '123') {
-    // Kiểm tra bậc thang tăng (1-2-3) hoặc giảm (3-2-1) ở các cột cuối
-    let stepScore = 0;
-    let desc = '';
-    if (runs.length >= 3) {
-      const r1 = runs[runs.length - 1].len;
-      const r2 = runs[runs.length - 2].len;
-      const r3 = runs[runs.length - 3].len;
-      if (r3 === 1 && r2 === 2 && r1 >= 2) {
-        stepScore = 30 + r1;
-        desc = `1-2-${r1}`;
-      } else if (r3 === 3 && r2 === 2 && r1 >= 1) {
-        stepScore = 28 + r1;
-        desc = `3-2-${r1}`;
-      } else if (r2 === 1 && r1 === 2) {
-        stepScore = 18;
-        desc = `1-2 (đang lên 3)`;
-      } else if (r2 === 3 && r1 === 2) {
-        stepScore = 16;
-        desc = `3-2 (đang về 1)`;
-      }
-    } else if (runs.length === 2 && runs[0].len === 1 && runs[1].len === 2) {
-      stepScore = 15;
-      desc = `1-2 (đang lên 3)`;
-    }
-    return {
-      matched: stepScore > 0,
-      score: stepScore,
-      badge: desc ? `Bậc thang ${desc}` : `Nhịp ${runs.slice(-3).map(r => r.len + r.val).join(' ')}`
-    };
-  }
-
-  if (mode === 'sym') {
-    // Kiểm tra tính đối xứng gương của độ dài các cột gần nhất (VD: 2-1-2, 3-1-3, 1-2-1, 2-3-2, 3-2-3)
-    let symScore = 0;
-    let desc = '';
-    if (runs.length >= 5) {
-      const a = runs[runs.length - 5].len;
-      const b = runs[runs.length - 4].len;
-      const c = runs[runs.length - 3].len;
-      const d = runs[runs.length - 2].len;
-      const e = runs[runs.length - 1].len;
-      if (a === e && b === d) {
-        symScore = 40 + a + b + c;
-        desc = `${a}-${b}-${c}-${d}-${e}`;
-      }
-    }
-    if (!symScore && runs.length >= 3) {
-      const a = runs[runs.length - 3].len;
-      const b = runs[runs.length - 2].len;
-      const c = runs[runs.length - 1].len;
-      if (a === c && a !== b) {
-        symScore = 25 + a + b;
-        desc = `${a}-${b}-${c}`;
-      } else if (a !== b && c < a) {
-        symScore = 12;
-        desc = `${a}-${b}-${c} (chờ cân ${a})`;
-      }
-    }
-    return {
-      matched: symScore >= 25,
-      score: symScore,
-      badge: desc ? `Đối xứng ${desc}` : `Nhịp ${runs.slice(-4).map(r => r.len + r.val).join(' ')}`
-    };
-  }
-
-  return { matched: false, score: 0, badge: '' };
-}
-
-const PATTERN_LABELS = {
-  '11': 'Cầu 1 - 1 (Đúng/Sai xen kẽ dài nhất — Không giới hạn %)',
-  '21': 'Cầu 2 - 1 (Đang chạy nhịp 2-1 đúng sai — Không giới hạn %)',
-  '22': 'Cầu 2 - 2 (Đang chạy đoạn cuối cầu 2-2 đúng sai — Không giới hạn %)',
-  '31': 'Cầu 3 - 1 (Đang chạy nhịp 3-1 đúng sai — Không giới hạn %)',
-  '123': 'Cầu 1 - 2 - 3 / 3 - 2 - 1 (Bậc thang tăng/giảm — Không giới hạn %)',
-  'sym': 'Cầu Đối Xứng (Gương soi 2-1-2, 3-1-3, 1-2-1... — Không giới hạn %)',
-  'miss': 'Mít dài (Chuỗi Sai ✗ liên tiếp ở cuối — Không giới hạn %)',
-  'pin': 'Pin dài (Chuỗi Đúng ✓ liên tiếp ở cuối — Không giới hạn %)'
-};
-
-function runPatternScan(mode, keepSelection = false) {
+function selectPatternCandidate(offsetVal, ppStr, mode, scope) {
   clearPreview();
-  activeScanState = { type: 'pattern', mode };
+  currentOffset = offsetVal;
+  setOffsetButtonActive(offsetVal);
+  LH_PP = ppStr.split('');
+  refreshAll();
+  runPatternScan(mode, true, scope);
+}
+
+function runPatternScan(mode, keepSelection = false, scope = 'all') {
+  clearPreview();
+  activeScanState = { type: 'pattern', mode, scope };
   setActivePatternButton(mode);
 
   const res = document.getElementById('scanResults');
   const statusEl = document.getElementById('scanModeStatus');
+  const boxEl = document.getElementById('multiOffsetScanBox');
+  if (boxEl) { boxEl.style.display = 'none'; boxEl.innerHTML = ''; }
   res.innerHTML = '';
 
-  const effHistory = inputHistory.slice(currentOffset);
-  if (!effHistory.length) {
+  const labelSuffix = scope === 'all' ? ' [Tự động L0–L3]' : ` [Đang khóa L${currentOffset}]`;
+  syncScanModeUI(mode, `${SHORT_MODE_NAMES[mode] || mode}${labelSuffix}`);
+
+  if (!inputHistory.length) {
     statusEl.style.display = 'block';
     statusEl.textContent = `Chế độ ${PATTERN_LABELS[mode]}: Chưa có dữ liệu bàn chính để quét.`;
     return;
   }
 
-  // Quét toàn bộ danh sách PP của game mà KHÔNG lọc qua % Min / % Max
-  const allEvaluated = gameConfig[currentGame].pp.map(ppStr => {
-    const { seq, rate } = getWinLossSequence(ppStr, effHistory);
-    const metric = analyzePatternMetric(seq, mode);
-    const tailStr = seq.slice(-6).join('');
-    return { ppStr, rate, seq, tailStr, ...metric };
+  const conf = gameConfig[currentGame];
+  const offsetsToScan = (scope === 'all') ? [0, 1, 2, 3] : [currentOffset];
+  const allEvaluated = [];
+
+  offsetsToScan.forEach(off => {
+    const effOff = inputHistory.slice(off);
+    if (!effOff.length) return;
+    conf.pp.forEach(ppStr => {
+      const { seq, rate } = getWinLossSequence(ppStr, effOff);
+      const metric = analyzePatternMetric(seq, mode);
+      const tailStr = seq.slice(-6).join('');
+      const nextSide = ppStr[effOff.length % ppStr.length];
+      allEvaluated.push({
+        offset: off,
+        ppStr,
+        rate,
+        seq,
+        tailStr,
+        nextSide,
+        ...metric
+      });
+    });
   });
 
   const matchedList = allEvaluated.filter(x => x.matched);
   const displayList = (matchedList.length ? matchedList : allEvaluated)
-    .sort((a, b) => b.score - a.score);
+    .sort((a, b) => (b.score - a.score) || (b.rate - a.rate));
 
   if (displayList.length && !keepSelection) {
-    LH_PP = displayList[0].ppStr.split('');
+    const top1 = displayList[0];
+    currentOffset = top1.offset;
+    setOffsetButtonActive(top1.offset);
+    LH_PP = top1.ppStr.split('');
     refreshAll();
+    syncScanModeUI(mode, `${SHORT_MODE_NAMES[mode] || mode}${scope === 'all' ? ' [Tự động L0–L3]' : ` [L${currentOffset}]`}`);
   }
 
   statusEl.style.display = 'block';
-  statusEl.textContent = matchedList.length
-    ? `🔍 ${PATTERN_LABELS[mode]} — Tìm thấy ${matchedList.length} PP đang chạy (Top 1 đã đưa lên dự đoán)`
-    : `🔍 ${PATTERN_LABELS[mode]} — Chưa có cầu dài rõ rệt, tạm xếp PP sát nhịp nhất lên top`;
+  if (scope === 'all') {
+    statusEl.textContent = matchedList.length
+      ? `⚡ ${PATTERN_LABELS[mode]} — Tìm thấy ${matchedList.length} cầu chạy trên L0–L3 (Đang chọn L${currentOffset} lên dự đoán)`
+      : `⚡ ${PATTERN_LABELS[mode]} — Chưa có cầu dài rõ rệt trên L0–L3, tạm xếp sát nhịp nhất lên top`;
+  } else {
+    statusEl.textContent = matchedList.length
+      ? `🔍 ${SHORT_MODE_NAMES[mode]} tại L${currentOffset} — Tìm thấy ${matchedList.length} PP (Bấm lại nút quét để tự quét cả L0–L3)`
+      : `🔍 ${SHORT_MODE_NAMES[mode]} tại L${currentOffset} — Chưa có cầu dài rõ rệt tại L${currentOffset}`;
+  }
 
-  displayList.forEach((item, idx) => {
+  const limitList = scope === 'all' ? displayList.slice(0, 12) : displayList;
+  limitList.forEach((item, idx) => {
     const div = document.createElement('div');
-    const isCurrent = LH_PP.join('') === item.ppStr;
+    const isCurrent = (currentOffset === item.offset && LH_PP.join('') === item.ppStr);
     div.className = 'ppItem' + (isCurrent ? ' active-pp' : '');
     if (mode === 'miss') div.style.background = '#c62828';
     else if (mode === 'pin') div.style.background = '#1565c0';
     else if (!item.matched) div.style.background = '#64748b';
 
-    const rankPrefix = idx === 0 ? '🏆 #1 ' : `#${idx + 1} `;
-    div.innerHTML = `<span>${rankPrefix}${item.ppStr} (${item.rate}% | ${item.badge})</span><span class="tailTag">${item.tailStr}</span>`;
-    div.onclick = () => {
-      LH_PP = item.ppStr.split('');
-      refreshAll();
-      runPatternScan(mode, true);
-    };
+    const sideBg = item.nextSide === conf.btn1 ? conf.color1 : conf.color2;
+    const sideFg = (conf.color2 === '#FFD54F' && item.nextSide === 'H') ? '#000' : '#fff';
+    const rankPrefix = idx === 0 ? '🏆 ' : `#${idx + 1} `;
+    const offTag = scope === 'all' ? `<b>[L${item.offset}]</b> ` : '';
+
+    div.innerHTML = `
+      <span>${rankPrefix}${offTag}${item.ppStr} (${item.rate}% | ${item.badge})</span>
+      <span class="tailTag" style="background:${sideBg};color:${sideFg};font-weight:800;">Cược ${item.nextSide}</span>
+      <span class="tailTag">${item.tailStr}</span>
+    `;
+    div.onclick = () => selectPatternCandidate(item.offset, item.ppStr, mode, scope);
     res.appendChild(div);
   });
 }
 
 function runScan(targetRows) {
   clearPreview();
-  activeScanState = { type: targetRows === 3 ? '3h' : '4h', mode: null };
+  const modeKey = targetRows === 3 ? '3h' : '4h';
+  activeScanState = { type: modeKey, mode: modeKey, scope: 'manual' };
   setActivePatternButton(null);
+  syncScanModeUI(modeKey, SHORT_MODE_NAMES[modeKey]);
   const statusEl = document.getElementById('scanModeStatus');
   if (statusEl) statusEl.style.display = 'none';
+  const boxEl = document.getElementById('multiOffsetScanBox');
+  if (boxEl) { boxEl.style.display = 'none'; boxEl.innerHTML = ''; }
 
   const res = document.getElementById('scanResults'); res.innerHTML = '';
   const effHistory = inputHistory.slice(currentOffset);
@@ -1504,6 +1315,10 @@ function runScan(targetRows) {
     if(rate >= minP && rate <= maxP) scannedList.push({ ppStr, rate, money, diff50: Math.abs(50 - rate) });
   });
   scannedList.sort((a, b) => (b.money !== a.money) ? (b.money - a.money) : (a.diff50 - b.diff50));
+  if (scannedList.length && !scannedList.some(x => x.ppStr === LH_PP.join(''))) {
+    LH_PP = scannedList[0].ppStr.split('');
+    refreshAll();
+  }
   scannedList.forEach(item => {
     let div = document.createElement('div'); div.className = 'ppItem' + (LH_PP.join('') === item.ppStr ? ' active-pp' : '');
     if(item.money < 0) div.style.background = '#d32f2f';
@@ -1536,7 +1351,9 @@ function addNumber(ch) {
   refreshAll();
 
   if (activeScanState && activeScanState.type === 'pattern') {
-    runPatternScan(activeScanState.mode, true);
+    runPatternScan(activeScanState.mode, true, activeScanState.scope || 'all');
+  } else if (activeScanState && (activeScanState.type === '3h' || activeScanState.type === '4h')) {
+    runScan(activeScanState.type === '3h' ? 3 : 4);
   }
 }
 
@@ -1553,7 +1370,9 @@ function deleteLast() {
   }
   refreshAll();
   if (activeScanState && activeScanState.type === 'pattern') {
-    runPatternScan(activeScanState.mode, true);
+    runPatternScan(activeScanState.mode, true, activeScanState.scope || 'all');
+  } else if (activeScanState && (activeScanState.type === '3h' || activeScanState.type === '4h')) {
+    runScan(activeScanState.type === '3h' ? 3 : 4);
   }
 }
 
@@ -1570,7 +1389,7 @@ function clearAll() {
     alertBox.textContent = '';
     refreshAll();
     if (activeScanState && activeScanState.type === 'pattern') {
-      runPatternScan(activeScanState.mode, true);
+      runPatternScan(activeScanState.mode, true, activeScanState.scope || 'all');
     }
   }
 }
@@ -1596,10 +1415,371 @@ function changeGame() {
   }
   refreshAll();
   if (activeScanState && activeScanState.type === 'pattern') {
-    runPatternScan(activeScanState.mode, false);
+    runPatternScan(activeScanState.mode, false, activeScanState.scope || 'all');
   }
 }
 
+const PATTERN_LABELS = {
+  '11': 'Cầu 1 - 1 (Tự quét toàn bộ L0–L3 — Không giới hạn %)',
+  '21': 'Cầu 2 - 1 (Tự quét toàn bộ L0–L3 — Không giới hạn %)',
+  '22': 'Cầu 2 - 2 (Tự quét toàn bộ L0–L3 — Không giới hạn %)',
+  '31': 'Cầu 3 - 1 (Tự quét toàn bộ L0–L3 — Không giới hạn %)',
+  '123': 'Cầu 1 - 2 - 3 / 3 - 2 - 1 (Tự quét toàn bộ L0–L3 — Không giới hạn %)',
+  'sym': 'Cầu Đối Xứng (Tự quét toàn bộ L0–L3 — Không giới hạn %)',
+  'miss': 'Mít dài (Tự quét toàn bộ L0–L3 — Không giới hạn %)',
+  'pin': 'Pin dài (Tự quét toàn bộ L0–L3 — Không giới hạn %)'
+};
+
+const SHORT_MODE_NAMES = {
+  'auto': 'Auto PP',
+  '3h': 'Quét 3 hàng',
+  '4h': 'Quét 4 hàng',
+  '11': 'Cầu 1-1',
+  '21': 'Cầu 2-1',
+  '22': 'Cầu 2-2',
+  '31': 'Cầu 3-1',
+  '123': 'Cầu 1-2-3',
+  'sym': 'Đối xứng',
+  'miss': 'Mít dài',
+  'pin': 'Pin dài'
+};
+
+function setActivePatternButton(modeKey) {
+  document.querySelectorAll('.btnPatternScan').forEach(b => b.classList.remove('active-scan'));
+  if (modeKey) {
+    const btn = document.getElementById('btnPat_' + modeKey);
+    if (btn) btn.classList.add('active-scan');
+  }
+}
+
+function getWinLossSequence(ppStr, hist) {
+  let win = 0;
+  const seq = [];
+  hist.forEach((char, idx) => {
+    const isW = (char === ppStr[idx % ppStr.length]);
+    if (isW) win++;
+    seq.push(isW ? '✓' : '✗');
+  });
+  const rate = hist.length ? Math.round((win / hist.length) * 100) : 0;
+  return { seq, rate };
+}
+
+function compressRuns(seq) {
+  if (!seq.length) return [];
+  const runs = [];
+  let curVal = seq[0], curLen = 1;
+  for (let i = 1; i < seq.length; i++) {
+    if (seq[i] === curVal) curLen++;
+    else {
+      runs.push({ val: curVal, len: curLen });
+      curVal = seq[i];
+      curLen = 1;
+    }
+  }
+  runs.push({ val: curVal, len: curLen });
+  return runs;
+}
+
+function analyzePatternMetric(seq, mode) {
+  if (!seq.length) return { matched: false, score: 0, badge: 'Trống' };
+  const runs = compressRuns(seq);
+  const lastRun = runs[runs.length - 1];
+  const n = runs.length;
+
+  if (mode === 'miss') {
+    const len = (lastRun.val === '✗') ? lastRun.len : 0;
+    return { matched: len >= 2, score: len * 100, badge: `Mít ${len}` };
+  }
+  if (mode === 'pin') {
+    const len = (lastRun.val === '✓') ? lastRun.len : 0;
+    return { matched: len >= 2, score: len * 100, badge: `Pin ${len}` };
+  }
+  if (mode === '11') {
+    let alt = 1;
+    for (let i = seq.length - 1; i > 0; i--) {
+      if (seq[i] !== seq[i - 1]) alt++;
+      else break;
+    }
+    return { matched: alt >= 3, score: alt * 100, badge: `1-1: ${alt} nhịp` };
+  }
+  if (mode === '21') {
+    // Khớp nhịp 2-1 liên tiếp từ cuối lên (ví dụ ...2-1-2, ...2-1-2-1, hoặc ...1-2-1)
+    let matchedCols = 0;
+    for (let i = n - 1; i >= 1; i--) {
+      const a = runs[i - 1].len, b = runs[i].len;
+      if ((a === 2 && b === 1) || (a === 1 && b === 2)) {
+        matchedCols++;
+      } else {
+        break;
+      }
+    }
+    // Cho phép cột cuối đang chạy dở 1 con để chuẩn bị lên 2 (ví dụ ...2-1-2-1 hoặc ...2-1-1)
+    const isBuilding2 = (n >= 3 && runs[n - 1].len === 1 && runs[n - 2].len === 1 && runs[n - 3].len === 2);
+    const totalMatch = matchedCols + (isBuilding2 ? 1 : 0);
+    const tailRuns = runs.slice(-5).map(r => r.len).join('-');
+    const matched = totalMatch >= 2;
+    return { matched, score: matched ? (200 + totalMatch * 80) : (totalMatch * 40), badge: `2-1 (${tailRuns})` };
+  }
+  if (mode === '22') {
+    // Khớp các cột 2 con liên tiếp từ cuối lên (ví dụ ...2-2, ...2-2-2, hoặc ...2-2-1 đang lên 2)
+    let fullTwos = 0;
+    let idx = n - 1;
+    let partialTail = 0;
+    if (idx >= 0 && runs[idx].len === 1 && idx >= 1 && runs[idx - 1].len === 2) {
+      partialTail = 1;
+      idx--;
+    }
+    while (idx >= 0 && runs[idx].len === 2) {
+      fullTwos++;
+      idx--;
+    }
+    const tailRuns = runs.slice(-5).map(r => r.len).join('-');
+    const matched = (fullTwos >= 2) || (fullTwos >= 1 && partialTail === 1 && n >= 3 && runs[n - 3].len === 2);
+    const score = fullTwos * 120 + partialTail * 50;
+    return { matched, score, badge: `2-2: ${fullTwos} cặp (${tailRuns})` };
+  }
+  if (mode === '31') {
+    // Khớp nhịp 3-1 liên tiếp từ cuối lên (ví dụ ...3-1-3, ...3-1-3-1, ...1-3-1, hoặc ...3-1-2 đang lên 3)
+    let matchedCols = 0;
+    for (let i = n - 1; i >= 1; i--) {
+      const a = runs[i - 1].len, b = runs[i].len;
+      if ((a === 3 && b === 1) || (a === 1 && b === 3)) {
+        matchedCols++;
+      } else {
+        break;
+      }
+    }
+    const isBuilding3 = (n >= 3 && (runs[n - 1].len === 1 || runs[n - 1].len === 2) && runs[n - 2].len === 1 && runs[n - 3].len === 3);
+    const totalMatch = matchedCols + (isBuilding3 ? 1 : 0);
+    const tailRuns = runs.slice(-5).map(r => r.len).join('-');
+    const matched = totalMatch >= 2;
+    return { matched, score: matched ? (220 + totalMatch * 85) : (totalMatch * 45), badge: `3-1 (${tailRuns})` };
+  }
+  if (mode === '123') {
+    // Khớp bậc thang 1-2-3 hoặc 3-2-1 (kể cả đang chạy dở 1-2-2 hoặc 3-2)
+    const lens = runs.slice(-4).map(r => r.len);
+    const l3 = lens.slice(-3);
+    const l2 = lens.slice(-2);
+    const exactAsc = l3.length === 3 && l3[0] === 1 && l3[1] === 2 && l3[2] === 3;
+    const exactDesc = l3.length === 3 && l3[0] === 3 && l3[1] === 2 && l3[2] === 1;
+    const buildingAsc = l3.length === 3 && l3[0] === 1 && l3[1] === 2 && (l3[2] === 1 || l3[2] === 2);
+    const buildingDesc = l2.length === 2 && l2[0] === 3 && l2[1] === 2;
+    const matched = exactAsc || exactDesc || buildingAsc || buildingDesc;
+    const score = (exactAsc || exactDesc) ? 400 : (matched ? 260 : 0);
+    return { matched, score, badge: `Bậc ${l3.join('-')}` };
+  }
+  if (mode === 'sym') {
+    // Khớp đối xứng gương ở cuối cầu: A-B-A (3 cột) hoặc A-B-C-B-A (5 cột)
+    const lens = runs.slice(-5).map(r => r.len);
+    const sym5 = lens.length === 5 && lens[0] === lens[4] && lens[1] === lens[3];
+    const l3 = lens.slice(-3);
+    const sym3 = l3.length === 3 && l3[0] === l3[2] && l3[0] !== l3[1];
+    const matched = sym5 || sym3;
+    const score = sym5 ? 420 : (sym3 ? 320 : 0);
+    return { matched, score, badge: `Gương ${lens.join('-')}` };
+  }
+  return { matched: false, score: 0, badge: '' };
+}
+
+function autoPickBestPP() {
+  const conf = gameConfig[currentGame];
+  if (!LH_PP.length) LH_PP = conf.pp[0].split('');
+  const eff = inputHistory.slice(currentOffset);
+  if (eff.length >= 3) {
+    let bestPp = LH_PP.join(''), bestScore = -1;
+    conf.pp.forEach(ppStr => {
+      const { seq, rate } = getWinLossSequence(ppStr, eff);
+      const runs = compressRuns(seq);
+      const pin = runs[runs.length - 1]?.val === '✓' ? runs[runs.length - 1].len : 0;
+      const sc = pin * 20 + Math.abs(50 - rate);
+      if (sc > bestScore) { bestScore = sc; bestPp = ppStr; }
+    });
+    LH_PP = bestPp.split('');
+  }
+  refreshAll();
+}
+
+function buildBigRoadMatrix(arr) {
+  const grid = Array.from({ length: rows }, () => Array(maxCols).fill(''));
+  let col = 0, row = 0, lastVal = null, streakStartCol = 0;
+  arr.forEach(val => {
+    if (lastVal === null) {
+      grid[0][0] = val;
+      lastVal = val;
+    } else if (val === lastVal) {
+      if (row + 1 < rows && grid[row + 1][col] === '') {
+        row++;
+      } else {
+        col++;
+      }
+      if (col < maxCols) grid[row][col] = val;
+    } else {
+      streakStartCol++;
+      col = streakStartCol;
+      row = 0;
+      if (col < maxCols) grid[0][col] = val;
+      lastVal = val;
+    }
+  });
+  return { grid, usedCols: Math.min(maxCols, Math.max(24, streakStartCol + 6)) };
+}
+
+function renderMainBoard(arr) {
+  const countBadge = document.getElementById('mainCountBadge');
+  if (countBadge) countBadge.textContent = `${inputHistory.length} ván`;
+  const tbl = document.getElementById('mainTable');
+  const conf = gameConfig[currentGame];
+  const { grid, usedCols } = buildBigRoadMatrix(arr);
+  let html = '';
+  for (let r = 0; r < rows; r++) {
+    html += '<tr>';
+    for (let c = 0; c < usedCols; c++) {
+      const v = grid[r][c];
+      if (v) {
+        const bg = (v === conf.btn1) ? conf.color1 : conf.color2;
+        const fg = (conf.color2 === '#FFD54F' && v === 'H') ? '#000' : '#fff';
+        html += `<td><span class="dot" style="background:${bg};color:${fg};">${v}</span></td>`;
+      } else {
+        html += '<td></td>';
+      }
+    }
+    html += '</tr>';
+  }
+  tbl.innerHTML = html;
+}
+
+function renderWLRoad(wlSeq) {
+  const tbl = document.getElementById('wlRoadTable');
+  const statsEl = document.getElementById('wlRoadStats');
+  const winCnt = wlSeq.filter(x => x === '✓').length;
+  const lossCnt = wlSeq.filter(x => x === '✗').length;
+  if (statsEl) statsEl.textContent = `✓ ${winCnt} | ✗ ${lossCnt}`;
+
+  const { grid, usedCols } = buildBigRoadMatrix(wlSeq);
+  let html = '';
+  for (let r = 0; r < rows; r++) {
+    html += '<tr>';
+    for (let c = 0; c < usedCols; c++) {
+      const v = grid[r][c];
+      if (v === '✓') html += `<td><span class="wl-dot-win">✓</span></td>`;
+      else if (v === '✗') html += `<td><span class="wl-dot-loss">✗</span></td>`;
+      else html += '<td></td>';
+    }
+    html += '</tr>';
+  }
+  tbl.innerHTML = html;
+}
+
+function renderPPTable(tableId, totalId, numRows, reverseColor, effHistory, ppStr) {
+  const tbl = document.getElementById(tableId);
+  const totalEl = document.getElementById(totalId);
+  const conf = gameConfig[currentGame];
+  const cols = Math.max(20, Math.ceil((effHistory.length + 1) / numRows) + 4);
+  let totalMoney = 0;
+
+  // Tính điểm từng cột
+  const colScores = [];
+  for (let c = 0; c < cols; c++) {
+    let colItems = [];
+    for (let r = 0; r < numRows; r++) {
+      const idx = c * numRows + r;
+      if (idx < effHistory.length) {
+        const actual = effHistory[idx];
+        let pred = ppStr[idx % ppStr.length];
+        if (reverseColor) pred = (pred === conf.btn1) ? conf.btn2 : conf.btn1;
+        colItems.push(actual === pred ? 'W' : 'L');
+      }
+    }
+    if (colItems.length === numRows) {
+      if (colItems.every(x => x === 'W') || colItems.every(x => x === 'L')) {
+        totalMoney -= 7;
+        colScores[c] = '-7';
+      } else {
+        totalMoney += 1;
+        colScores[c] = '+1';
+      }
+    } else {
+      colScores[c] = '';
+    }
+  }
+  if (totalEl) totalEl.textContent = totalMoney;
+
+  const isPreviewCell = Boolean(previewChar) && effHistory.length > 0;
+  const lastIdx = effHistory.length - 1;
+
+  let html = '';
+  for (let r = 0; r < numRows; r++) {
+    html += '<tr>';
+    for (let c = 0; c < cols; c++) {
+      const idx = c * numRows + r;
+      if (idx < effHistory.length) {
+        const actual = effHistory[idx];
+        let pred = ppStr[idx % ppStr.length];
+        if (reverseColor) pred = (pred === conf.btn1) ? conf.btn2 : conf.btn1;
+        const isCorrect = (actual === pred);
+        const cls = isCorrect ? 'correct' : 'wrong';
+        const simCls = (isPreviewCell && idx === lastIdx) ? ' sim-highlight' : '';
+        const iconHtml = isCorrect
+          ? '<span class="wl-dot-win">✓</span>'
+          : '<span class="wl-dot-loss">✗</span>';
+        html += `<td class="${cls}${simCls}">${iconHtml}</td>`;
+      } else {
+        html += '<td></td>';
+      }
+    }
+    html += '</tr>';
+  }
+
+  tbl.innerHTML = html;
+}
+
+function updatePrediction(effHistory) {
+  const conf = gameConfig[currentGame];
+  const ppStr = LH_PP.length ? LH_PP.join('') : conf.pp[0];
+  LH_PP = ppStr.split('');
+  const nextSide = ppStr[effHistory.length % ppStr.length];
+  currentMainPred = nextSide;
+
+  const sideBg = (nextSide === conf.btn1) ? conf.color1 : conf.color2;
+  const sideFg = (conf.color2 === '#FFD54F' && nextSide === 'H') ? '#000' : '#fff';
+  const stake = (qlvState.steps && qlvState.steps[qlvState.stepIdx]) ? qlvState.steps[qlvState.stepIdx] : 10;
+  const stepNum = (qlvState.stepIdx || 0) + 1;
+  const lockChip = qlvState.locked ? `<span class="orderChip locked">🔒 ĐÃ KHÓA</span>` : '';
+
+  const modeName = SHORT_MODE_NAMES[(activeScanState && activeScanState.mode) || 'auto'] || 'Auto PP';
+  document.getElementById('predLH').innerHTML = `
+    <div class="mainOrderCard">
+      <div class="orderLeftGroup">
+        <span class="predBadge" style="background:${sideBg};color:${sideFg};">ĐÁNH ${nextSide}</span>
+        <span class="orderChip">Tay ${stepNum}/${qlvState.steps.length}</span>
+        <span class="orderChip money">${stake}k</span>
+        ${lockChip}
+      </div>
+      <div class="orderMetaRight">${modeName} • L${currentOffset}</div>
+    </div>
+  `;
+}
+
+function refreshAll() {
+  const conf = gameConfig[currentGame];
+  if (!LH_PP.length) LH_PP = conf.pp[0].split('');
+  const ppStr = LH_PP.join('');
+
+  const displayMain = previewChar ? [...inputHistory, previewChar] : [...inputHistory];
+  renderMainBoard(displayMain);
+
+  const effHistory = displayMain.slice(currentOffset);
+  const { seq } = getWinLossSequence(ppStr, effHistory);
+  renderWLRoad(seq);
+
+  renderPPTable('lhTable', 'totalLH', 3, false, effHistory, ppStr);
+  renderPPTable('lhTable2', 'totalLH2', 4, true, effHistory, ppStr);
+
+  updatePrediction(inputHistory.slice(currentOffset));
+  renderQLV();
+  syncInputLockState();
+  autoScrollRight();
+}
 /* =========================================================
    2. QUẢN LÝ VỐN (QLV) — MẶC ĐỊNH 1, 2, 5, 11, 23, 48 = 90 (900k)
    ========================================================= */
