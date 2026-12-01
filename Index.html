@@ -3,1045 +3,2311 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=10.0,minimum-scale=0.5,user-scalable=yes">
-<title>Sohocthanbi 6GAME — Auto Quet </title>
+<title>Sohocthanbi 5GAME — & QLV</title>
 <style>
-  /* ========== GIAO DIỆN CHUNG (GIỮ GẦN NHƯ BẢN GỐC) ========== */
-  body{
+  :root {
+    --bg: #fafafa;
+    --card: #ffffff;
+    --ink: #222222;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --primary: #1976d2;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --warning: #d97706;
+  }
+  * { box-sizing: border-box; }
+  body {
     font-family: Arial, Helvetica, sans-serif;
-    padding:12px;
-    background:#fafafa;
-    color:#222;
+    padding: 12px;
+    background: var(--bg);
+    color: var(--ink);
+    max-width: 960px;
+    margin: 0 auto;
+    padding-bottom: 60px;
   }
-  h3{ margin:10px 0 6px 0; font-weight:700 }
-  .flex-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px }
+  h2 { margin: 4px 0 10px 0; }
+  h3 { margin: 10px 0 6px 0; font-weight: 700; }
+  .flex-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
 
-  /* BUTTONS */
-  .topBtns { display:flex; gap:12px; margin-bottom:12px; align-items:center; flex-wrap:wrap }
+  /* Hàng nút bấm chính */
+  .topBtns { display: flex; gap: 6px; margin-bottom: 6px; align-items: center; flex-wrap: nowrap; }
   .bigBtn {
-    min-width:88px; height:52px; border-radius:8px; border:none; color:#fff; font-weight:700; font-size:18px;
-    cursor:pointer; box-shadow:0 2px 4px rgba(0,0,0,0.12);
+    flex: 1;
+    height: 52px;
+    border-radius: 8px;
+    border: none;
+    color: #fff;
+    font-weight: 700;
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.12);
+    min-width: 50px;
+    transition: opacity 0.15s ease, filter 0.15s ease;
   }
-  .btnP { background:#1E90FF }   /* blue */
-  .btnB { background:#E53935 }   /* red */
-  .btnDel { background:#FF8C00 } /* orange */
-  .btnClear { background:#8B0000 }/* dark red */
+  .bigBtn:disabled {
+    opacity: 0.35;
+    filter: grayscale(65%);
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  .btnDel { font-size: 13px; padding: 0 4px; }
 
-  .panel { background:#fff; padding:10px; border-radius:8px; border:1px solid #e3e3e3; margin-bottom:12px }
+  /* Hàng nút giả lập ?P / ?B cùng màu nhưng nhỏ hơn */
+  .simBtns { display: flex; gap: 6px; margin-bottom: 10px; align-items: center; }
+  .simBtn {
+    flex: 1;
+    height: 36px;
+    border-radius: 7px;
+    border: none;
+    color: #fff;
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.14);
+    opacity: 0.94;
+  }
+  .simBtn:active { transform: scale(0.98); }
+  .simSpacer { flex: 2; }
 
-  input[type="text"], input[type="number"], select {
-    padding:6px 8px; border-radius:6px; border:1px solid #ccc; font-size:15px;
+  .btnL { padding: 6px 14px; border-radius: 6px; border: 1px solid #ccc; background: #fff; cursor: pointer; font-weight: 700; color: #222; }
+  .btnL.active { background: #333; color: #fff; border-color: #333; }
+  .panel { background: var(--card); padding: 12px; border-radius: 8px; border: 1px solid var(--line); margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  input[type="number"], input[type="text"], select, textarea {
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    font-size: 14px;
+    background: #fff;
+    color: #111;
   }
 
-  /* TABLES */
-  table { border-collapse:collapse; margin-bottom:8px; table-layout:fixed; display:block; overflow-x:auto; background:#fff }
-  td { width:28px; height:28px; text-align:center; vertical-align:middle; border:1px solid #ddd; font-weight:700; font-size:14px }
-  td.blank{ border:none; height:6px }
-  .correct{ background:#cfe9ff; color:#000 } /* ✓ blue-ish */
-  .wrong{ background:#ffe78a; color:#000 }   /* ✗ yellow-ish */
+  .table-container { overflow-x: auto; width: 100%; border: 1px solid #ccc; background: #fff; border-radius: 4px; margin-bottom: 8px; scroll-behavior: smooth; }
+  table { border-collapse: collapse; table-layout: fixed; }
+  td { width: 26px; height: 26px; text-align: center; vertical-align: middle; border: 1px solid #eee; font-weight: 700; font-size: 12px; }
+  .dot { display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; margin: auto; color: #fff; }
+  .sim-highlight { outline: 2px solid #000; outline-offset: -2px; }
 
-  /* BigRoad style small cells */
-  #bigRoadMain td, #bigRoadResult td { width:22px; height:22px; font-size:12px; border:none }
+  .correct { background: #cfe9ff; color: #000; }
+  .wrong { background: #ffe78a; color: #000; }
 
-  /* Prediction badges */
-  .predBadge { display:inline-block; padding:6px 10px; border-radius:6px; color:#fff; font-weight:800; margin-right:8px }
-  .predBlue{ background:#1E90FF }
-  .predRed{ background:#E53935 }
-
-  /* PP list */
-  .ppList { display:flex; flex-direction:column; gap:8px; margin-top:8px }
-  .ppItem { display:inline-block; padding:8px 12px; border-radius:12px; background:#2e8b57; color:#fff; cursor:pointer; font-weight:700; box-shadow:0 1px 2px rgba(0,0,0,0.12) }
-
-  /* AutoQuet box */
-  .autoBox { background:#fff; border:1px solid #eee; padding:12px; border-radius:8px; margin-top:12px }
-
-  /* warning box */
-  .warnBox { margin-top:14px; background:#fff8e1; border:1px solid #ffecb3; padding:12px; border-radius:8px; color:#5d4037 }
-  .blink { animation: blinkWarning 1.2s infinite }
-  @keyframes blinkWarning { 0%,100%{opacity:1} 50%{opacity:0.3} }
-
-  /* responsive */
-  @media(max-width:900px){
-    td { width:24px; height:24px; font-size:13px }
-    .bigBtn{ min-width:72px; height:44px; font-size:16px }
+  /* Bảng Cầu Đúng / Sai 6 hàng (Road map) */
+  .wl-dot-win {
+    display: flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%; margin: auto;
+    background: #16a34a; color: #fff; font-weight: 800; font-size: 12px;
   }
+  .wl-dot-loss {
+    display: flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%; margin: auto;
+    background: #dc2626; color: #fff; font-weight: 800; font-size: 12px;
+  }
+  .wl-header-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap; margin: 10px 0 6px 0;
+  }
+  .wl-badge-info {
+    font-size: 12px; font-weight: 800; color: #0f172a;
+    background: #f1f5f9; border: 1px solid #cbd5e1;
+    padding: 4px 9px; border-radius: 6px;
+  }
+
+  /* Khối lệnh cược chính khớp QLV */
+  .mainOrderCard {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: #ffffff;
+    border: 2px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  }
+  .predBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    color: #fff;
+    font-weight: 800;
+    font-size: 18px;
+  }
+  .orderInfoChips {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .orderChip {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  .orderChip.money {
+    background: #fef3c7;
+    border-color: #f59e0b;
+    color: #92400e;
+  }
+  .orderChip.locked {
+    background: #fee2e2;
+    border-color: #ef4444;
+    color: #991b1b;
+  }
+
+  /* Các nút Auto Quét Cầu Đúng Sai */
+  .scanPatternBar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed #cbd5e1;
+  }
+  .btnPatternScan {
+    padding: 7px 11px;
+    border-radius: 7px;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btnPatternScan:hover {
+    background: #e2e8f0;
+  }
+  .btnPatternScan.active-scan {
+    background: #0f172a;
+    color: #fff;
+    border-color: #0f172a;
+    box-shadow: 0 2px 5px rgba(15,23,42,0.22);
+  }
+  .scanModeStatus {
+    margin-top: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #1e293b;
+    background: #f1f5f9;
+    padding: 6px 10px;
+    border-radius: 6px;
+    display: none;
+  }
+
+  .ppItem {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: #2e8b57;
+    color: #fff;
+    cursor: pointer;
+    font-weight: 700;
+    margin-top: 6px;
+    margin-right: 6px;
+    font-size: 13px;
+  }
+  .ppItem.active-pp { border: 3px solid #000; box-shadow: 0 0 10px rgba(0,0,0,0.45); }
+  .ppItem .tailTag {
+    background: rgba(255,255,255,0.22);
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-family: monospace;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+  }
+
+  /* QLV Styles */
+  .qlv-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  @media (max-width: 600px) {
+    .qlv-stats { grid-template-columns: repeat(2, 1fr); }
+  }
+  .stat-box {
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px;
+    text-align: center;
+  }
+  .stat-box small { display: block; font-size: 11px; color: var(--muted); font-weight: 700; }
+  .stat-box strong { display: block; font-size: 16px; margin-top: 2px; }
+  .qlv-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  @media (max-width: 600px) {
+    .qlv-grid { grid-template-columns: 1fr; }
+  }
+  .qlv-group { display: flex; flex-direction: column; gap: 4px; }
+  .qlv-group label { font-size: 12px; font-weight: 700; color: #334155; }
+  .qlv-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .btn-action {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .discipline-banner {
+    background: #fffbeb;
+    border: 1px solid #f59e0b;
+    color: #92400e;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 10px;
+    text-align: center;
+  }
+  .qlv-status-alert {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    display: none;
+  }
+  .qlv-status-alert.win { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .qlv-status-alert.loss { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+  /* Kỷ Luật 21 Ngày Styles */
+  .kl21-zone, .kl21-zone[data-theme="blue"] {
+    --kl-bg: #f4f7fb;
+    --kl-surface: #ffffff;
+    --kl-surface-2: #f8fafc;
+    --kl-hero-grad: linear-gradient(160deg, #ffffff 0%, #eef5ff 100%);
+    --kl-ink: #0f172a;
+    --kl-ink-2: #475569;
+    --kl-muted: #64748b;
+    --kl-line: #e2e8f0;
+    --kl-brand: #155eef;
+    --kl-brand-soft: #eef4ff;
+    --kl-brand-line: #c7d7fe;
+    --kl-kara-bg: #fef08a;
+    --kl-kara-line: #eab308;
+    --kl-kara-ink: #713f12;
+    --kl-ok: #15803d;
+    --kl-ok-bg: #dcfce7;
+    --kl-ok-line: #86efac;
+    --kl-warn: #b45309;
+    --kl-warn-bg: #fef3c7;
+    --kl-bad: #b91c1c;
+    --kl-bad-bg: #fee2e2;
+    --kl-bad-line: #fca5a5;
+    --kl-radius: 14px;
+  }
+  .kl21-zone[data-theme="warm"] {
+    --kl-bg: #fbf8f1;
+    --kl-surface: #fffdf9;
+    --kl-surface-2: #f7f2e7;
+    --kl-hero-grad: linear-gradient(160deg, #fffdf9 0%, #fef3c7 100%);
+    --kl-ink: #292524;
+    --kl-ink-2: #57534e;
+    --kl-muted: #78716c;
+    --kl-line: #e7e0d2;
+    --kl-brand: #b45309;
+    --kl-brand-soft: #fef3c7;
+    --kl-brand-line: #fde68a;
+    --kl-kara-bg: #fde047;
+    --kl-kara-line: #d97706;
+    --kl-kara-ink: #451a03;
+  }
+  .kl21-zone[data-theme="jade"] {
+    --kl-bg: #f2f9f6;
+    --kl-surface: #ffffff;
+    --kl-surface-2: #f4fbf8;
+    --kl-hero-grad: linear-gradient(160deg, #ffffff 0%, #dcfce7 100%);
+    --kl-ink: #0f2922;
+    --kl-ink-2: #3b5950;
+    --kl-muted: #5c7a70;
+    --kl-line: #d5ebe2;
+    --kl-brand: #0f766e;
+    --kl-brand-soft: #ccfbf1;
+    --kl-brand-line: #99f6e4;
+    --kl-kara-bg: #bbf7d0;
+    --kl-kara-line: #16a34a;
+    --kl-kara-ink: #052e16;
+  }
+  .kl21-zone {
+    margin-top: 16px;
+    padding: 12px;
+    background: var(--kl-bg);
+    color: var(--kl-ink);
+    border: 2px solid var(--kl-brand-line);
+    border-radius: 16px;
+    line-height: 1.5;
+  }
+  .kl21-hero {
+    background: var(--kl-hero-grad);
+    border: 1px solid var(--kl-line);
+    border-radius: var(--kl-radius);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .kl21-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .kl21-hero-title { margin: 0; font-size: 18px; font-weight: 800; color: var(--kl-ink); }
+  .kl21-hero-right { display: flex; align-items: center; gap: 6px; }
+  .kl21-theme-dots {
+    display: flex; align-items: center; gap: 4px;
+    background: var(--kl-surface); border: 1px solid var(--kl-line);
+    padding: 3px 6px; border-radius: 999px;
+  }
+  .kl21-t-dot { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid rgba(15,23,42,0.2); padding: 0; cursor: pointer; }
+  .kl21-t-dot.active { outline: 2px solid var(--kl-brand); outline-offset: 1px; }
+  .kl21-pill-cycle { background: var(--kl-brand); color: #fff; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+  .kl21-mantra {
+    margin-top: 10px; padding: 9px 12px;
+    background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px;
+    font-size: 12.5px; font-weight: 600; color: #92400e;
+  }
+  .kl21-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 12px; }
+  @media (max-width: 520px) { .kl21-kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  .kl21-kpi { background: var(--kl-surface); border: 1px solid var(--kl-line); border-radius: 10px; padding: 8px 5px; text-align: center; }
+  .kl21-kpi-num { font-size: 16px; font-weight: 800; color: var(--kl-brand); }
+  .kl21-kpi-num.pos { color: var(--kl-ok); }
+  .kl21-kpi-num.neg { color: var(--kl-bad); }
+  .kl21-kpi-label { font-size: 10px; color: var(--kl-muted); margin-top: 2px; font-weight: 600; }
+  .kl21-meter { margin-top: 10px; height: 7px; background: var(--kl-line); border-radius: 999px; overflow: hidden; }
+  .kl21-meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--kl-brand), #16a34a); transition: width 0.25s ease; }
+
+  .kl21-card { background: var(--kl-surface); border: 1px solid var(--kl-line); border-radius: var(--kl-radius); padding: 13px; margin-bottom: 12px; }
+  .kl21-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .kl21-card-title { margin: 0; font-size: 15px; font-weight: 800; color: var(--kl-ink); }
+  .kl21-card-sub { font-size: 11px; color: var(--kl-muted); font-weight: 600; }
+
+  .kl21-day-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--kl-surface-2); border: 1px solid var(--kl-line); border-radius: 10px;
+    padding: 8px 10px; margin-bottom: 10px;
+  }
+  .kl21-day-bar strong { display: block; font-size: 15px; text-align: center; }
+  .kl21-day-bar small { display: block; font-size: 11px; color: var(--kl-muted); text-align: center; }
+
+  .kl21-ritual-box { background: var(--kl-brand-soft); border: 1px solid var(--kl-brand-line); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+  .kl21-ritual-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .kl21-ritual-clock { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .kl21-ritual-controls { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+
+  .kl21-zone button { padding: 7px 11px; font-weight: 700; cursor: pointer; }
+  .kl21-btn-primary { background: var(--kl-brand) !important; border-color: var(--kl-brand) !important; color: #fff !important; }
+  .kl21-btn-speak { background: #0f766e !important; border-color: #0f766e !important; color: #fff !important; }
+  .kl21-btn-soft { background: var(--kl-surface-2) !important; border-color: var(--kl-line) !important; color: var(--kl-ink) !important; }
+  .kl21-btn-danger { background: var(--kl-bad-bg) !important; border-color: var(--kl-bad-line) !important; color: var(--kl-bad) !important; }
+  .kl21-btn-xs { padding: 4px 8px !important; font-size: 11px !important; }
+
+  .kl21-rule-item {
+    display: flex; align-items: flex-start; gap: 10px; padding: 9px 10px;
+    border: 1px solid var(--kl-line); border-radius: 10px; margin-bottom: 8px;
+    cursor: pointer; background: var(--kl-surface);
+  }
+  .kl21-rule-item.done { background: #f0fdf4; border-color: var(--kl-ok-line); }
+  .kl21-rule-item input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; accent-color: #16a34a; flex-shrink: 0; }
+  .kl21-rule-name { display: block; font-size: 13.5px; font-weight: 700; }
+  .kl21-rule-desc { display: block; font-size: 11.5px; color: var(--kl-muted); }
+
+  .kl21-score-panel.hidden { display: none; }
+  .kl21-cfg-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    background: var(--kl-surface-2); border: 1px solid var(--kl-line); border-radius: 10px;
+    padding: 10px; margin-bottom: 10px;
+  }
+  .kl21-cfg-grid label { display: block; font-size: 11px; font-weight: 700; color: var(--kl-ink-2); margin-bottom: 4px; }
+  .kl21-cfg-grid input { width: 100%; font-weight: 800; }
+
+  .kl21-session-card { border: 1px solid var(--kl-line); border-radius: 11px; padding: 11px; margin-bottom: 11px; background: var(--kl-surface); }
+  .kl21-session-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--kl-line);
+  }
+  .kl21-session-title strong { display: block; font-size: 14px; }
+  .kl21-session-title span { display: block; font-size: 11px; color: var(--kl-muted); }
+  .kl21-session-count-wrap { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; color: var(--kl-ink-2); }
+
+  .kl21-sub-shift-row { background: var(--kl-surface-2); border: 1px solid var(--kl-line); border-radius: 9px; padding: 8px; margin-bottom: 7px; }
+  .kl21-sub-shift-top { display: grid; grid-template-columns: 58px 1fr 90px; gap: 7px; align-items: center; }
+  .kl21-sub-shift-lbl { font-size: 12px; font-weight: 800; }
+  .kl21-shift-num { width: 100%; text-align: right; font-weight: 800; padding: 6px 8px; }
+  .kl21-shift-tag {
+    text-align: center; font-size: 10.5px; font-weight: 700; padding: 4px;
+    border-radius: 7px; background: var(--kl-surface); color: var(--kl-muted); border: 1px solid var(--kl-line);
+  }
+  .kl21-shift-tag.ok { background: var(--kl-ok-bg); color: var(--kl-ok); border-color: var(--kl-ok-line); }
+  .kl21-shift-tag.warn { background: var(--kl-warn-bg); color: var(--kl-warn); border-color: #fde68a; }
+  .kl21-shift-tag.bad { background: var(--kl-bad-bg); color: var(--kl-bad); border-color: var(--kl-bad-line); }
+
+  .kl21-shift-quick {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--kl-line); flex-wrap: wrap;
+  }
+  .kl21-shift-alert { font-size: 11px; font-weight: 600; color: var(--kl-ink-2); }
+  .kl21-shift-btns { display: flex; gap: 4px; flex-wrap: wrap; }
+  .kl21-session-subtotal {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--kl-surface-2); border: 1px solid var(--kl-line); border-radius: 8px;
+    padding: 7px 10px; margin-top: 4px; font-size: 12px; font-weight: 800;
+  }
+  .kl21-shift-chant-box { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--kl-line); }
+  .kl21-shift-chant-controls { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+  .kl21-shift-chant-controls select { flex: 1; min-width: 140px; font-size: 12px; padding: 5px 7px; font-weight: 600; }
+
+  .kl21-kara-box {
+    margin-top: 7px; background: var(--kl-surface-2); border: 1px solid var(--kl-line);
+    border-radius: 9px; padding: 8px 9px; max-height: 150px; overflow-y: auto; scroll-behavior: smooth;
+  }
+  .kl21-kara-line {
+    padding: 4px 7px; margin-bottom: 3px; border-radius: 6px; font-size: 13px;
+    line-height: 1.5; color: var(--kl-ink-2); border-left: 3px solid transparent; cursor: pointer;
+  }
+  .kl21-kara-line.spoken { color: var(--kl-ink); opacity: 0.78; }
+  .kl21-kara-line.active {
+    background: var(--kl-kara-bg); color: var(--kl-kara-ink);
+    font-weight: 700; border-left-color: var(--kl-kara-line);
+  }
+  .kl21-shift-chant-edit { display: none; margin-top: 7px; }
+  .kl21-shift-chant-edit textarea { width: 100%; min-height: 85px; font-size: 12px; line-height: 1.45; margin-bottom: 5px; }
+
+  .kl21-day-summary {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--kl-brand-soft); border: 1px solid var(--kl-brand-line); border-radius: 10px;
+    padding: 10px 12px; margin-top: 8px; font-size: 13px; font-weight: 800;
+  }
+  .kl21-note-box { display: flex; gap: 8px; margin-top: 10px; }
+  .kl21-note-box input { flex: 1; }
+  .kl21-day-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+
+  .kl21-week-block { margin-bottom: 10px; }
+  .kl21-week-title { font-size: 11.5px; font-weight: 800; color: var(--kl-ink-2); margin-bottom: 5px; display: flex; justify-content: space-between; }
+  .kl21-week-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .kl21-cell {
+    aspect-ratio: 1 / 1; border-radius: 9px; border: 1px solid var(--kl-line);
+    background: var(--kl-surface-2); color: var(--kl-ink); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; font-size: 13px; font-weight: 800; cursor: pointer; padding: 2px;
+  }
+  .kl21-cell.selected { outline: 2px solid var(--kl-brand); outline-offset: 1px; }
+  .kl21-cell.ok { background: var(--kl-ok-bg); border-color: #4ade80; color: #14532d; }
+  .kl21-cell.warn { background: var(--kl-warn-bg); border-color: #fbbf24; color: #78350f; }
+  .kl21-cell.bad { background: var(--kl-bad-bg); border-color: #f87171; color: #7f1d1d; }
+  .kl21-cell small { font-size: 9px; font-weight: 700; margin-top: 1px; }
+
+  .kl21-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--kl-muted); margin-top: 4px; }
+  .kl21-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
+  .kl21-tool-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .kl21-profile-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 520px) { .kl21-profile-row { grid-template-columns: 1fr; } }
+  .kl21-profile-row label { display: block; font-size: 11px; font-weight: 700; color: var(--kl-ink-2); margin-bottom: 4px; }
+  .kl21-profile-row input, .kl21-profile-row select { width: 100%; }
+  .kl21-env-bar {
+    margin-top: 8px; padding: 7px 10px; border-radius: 9px;
+    background: var(--kl-surface-2); border: 1px dashed var(--kl-line);
+    font-size: 11px; color: var(--kl-ink-2); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .kl21-drawer { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--kl-line); }
+  .kl21-drawer textarea { width: 100%; height: 84px; font-size: 11px; margin-bottom: 6px; }
 </style>
 </head>
 <body>
 
-<h2>Sohocthanbi 6GAME — Auto Quét </h2>
+<h2>Sohocthanbi 5GAME — & QLV</h2>
 
-<!-- TOP: GAME SELECT + BUTTONS -->
 <div class="flex-row">
-  <label><b>Chọn game:</b></label>
   <select id="gameSelect" onchange="changeGame()">
     <option value="Baccarat">Baccarat</option>
+    <option value="CL 2 Màu">CL 2 Màu (C-Xanh, L-Đỏ)</option>
+    <option value="Long/Hổ">Long/Hổ</option>
     <option value="Tài Xỉu">Tài Xỉu</option>
     <option value="Chẵn/Lẻ">Chẵn/Lẻ</option>
-    <option value="Chẵn/Lẻ 2">Chẵn/Lẻ 2</option>
-    <option value="Long/Hổ">Long/Hổ</option>
-    <option value="Roulette">Roulette</option>
   </select>
-</div>
-
-<div class="topBtns" style="margin-top:8px">
-  <button id="btn1" class="bigBtn btnP" onclick="if(!isLocked) addNumber(currentGameBtn1)">P</button>
-  <button id="btn2" class="bigBtn btnB" onclick="if(!isLocked) addNumber(currentGameBtn2)">B</button>
-  <button class="bigBtn btnDel" onclick="deleteLast()">Xóa 1</button>
-  <button class="bigBtn btnClear" onclick="clearAll(true)">Xóa bàn</button>
-</div>
-
-<!-- QLV Panel -->
-<div class="panel">
-  <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px;">
-    <div>Min:
-      <input id="qlvMin" type="number" value="1" style="width:80px;margin-left:6px">
-    </div>
-    <div>Target:
-      <input id="qlvTarget" type="number" value="0" style="width:80px;margin-left:6px">
-    </div>
-  </div>
-
-  <div style="margin-bottom:6px"><b id="qlvLevelLabel">Tay: 1 (cược 1)</b></div>
-  <div style="margin-bottom:10px">Lãi: <b id="qlvProfit">0</b> — Max Loss: <b id="qlvMaxLoss">120</b></div>
-
-  <div style="display:flex; gap:8px; align-items:center;">
-    <button id="qlvBtnW" style="background:green;color:#fff;padding:8px 12px;border-radius:6px" onclick="qlvWin()">W</button>
-    <button id="qlvBtnL" style="background:red;color:#fff;padding:8px 12px;border-radius:6px" onclick="qlvLose()">L</button>
-    <button id="qlvBtnReset" style="background:#666;color:#fff;padding:8px 12px;border-radius:6px" onclick="qlvResetManual()">Reset QLV</button>
-    <div style="margin-left:12px">Bộ tay:
-      <input id="qlvSteps" type="text" value="1,2,5,11,23,48" style="width:200px;margin-left:6px">
-      <button onclick="qlvApplySteps()" style="padding:6px 10px;margin-left:6px">Set</button>
-    </div>
+  <div style="margin-left: 10px;">
+    <b>Độ trễ:</b>
+    <button id="btnL0" class="btnL active" onclick="changeOffset(0)">L0</button>
+    <button id="btnL1" class="btnL" onclick="changeOffset(1)">L1</button>
+    <button id="btnL2" class="btnL" onclick="changeOffset(2)">L2</button>
+    <button id="btnL3" class="btnL" onclick="changeOffset(3)">L3</button>
   </div>
 </div>
 
-<!-- PP + Prediction INLINE -->
-<div style="
-    display:flex;
-    flex-direction:row;
-    align-items:center;
-    gap:16px;
-    margin:10px 0;
-    flex-wrap:nowrap;
-    white-space:nowrap;
-">
-
-  <!-- ô chọn PP -->
-  <select id="lhSelect" onchange="setPP()" 
-          style="flex:0 0 auto; max-width:160px;">
-    <option value="">-- Chọn PP --</option>
-  </select>
-
-  <!-- dự đoán -->
-  <div id="predLH" style="flex:0 0 auto; font-size:18px; font-weight:700;"></div>
-
-</div>
+<div class="topBtns">
+  <button id="btn1" class="bigBtn" onclick="addNumber(currentGameBtn1)"></button>
+  <button id="btn2" class="bigBtn" onclick="addNumber(currentGameBtn2)"></button>
+  <button class="bigBtn btnDel" style="background:#FF8C00" onclick="deleteLast()">Xóa 1</button>
+  <button class="bigBtn btnDel" style="background:#8B0000" onclick="clearAll()">Xóa bàn</button>
 </div>
 
-<!-- MAIN table -->
-<h3>Bảng chính</h3>
-<table id="mainTable"></table>
+<div class="simBtns">
+  <button type="button" id="simBtn1" class="simBtn" onclick="previewNextOutcome(currentGameBtn1)">?P</button>
+  <button type="button" id="simBtn2" class="simBtn" onclick="previewNextOutcome(currentGameBtn2)">?B</button>
+  <div class="simSpacer"></div>
+</div>
 
-<!-- Big Road (6 hàng) -->
+<div id="predLH"></div>
+
 <h3>Cầu 6 hàng (Bảng chính)</h3>
-<table id="bigRoadMain"></table>
+<div class="table-container" id="containerMain"><table id="mainTable"></table></div>
 
-<!-- PP lấy số ít (3 hàng view) -->
 <h3>PP (3 hàng)</h3>
-<table id="lhTable"></table>
-<div style="font-weight:700">Tổng tiền pp1: <span id="totalLH">0</span></div>
+<div class="table-container" id="containerPP1"><table id="lhTable"></table></div>
+<div style="font-weight:700; margin-bottom: 10px;">Tổng tiền pp1: <span id="totalLH">0</span></div>
 
-<!-- PP ngược (4 hàng view) -->
-<h3>PP ngược màu con đầu hàng (4 hàng)</h3>
-<table id="lhTable2"></table>
-<div style="font-weight:700">Tổng tiền pp2: <span id="totalLH2">0</span></div>
+<h3>PP ngược màu (4 hàng)</h3>
+<div class="table-container" id="containerPP2"><table id="lhTable2"></table></div>
+<div style="font-weight:700; margin-bottom: 10px;">Tổng tiền pp2: <span id="totalLH2">0</span></div>
 
-<!-- 🔧 THÊM: PP 5 hàng (xen kẽ) -->
-<h3>PP 5 hàng (xen kẽ)</h3>
-<table id="lhTable5"></table>
-<div style="font-weight:700">Tổng tiền pp5: <span id="totalLH5">0</span></div>
+<div class="wl-header-bar">
+  <h3 style="margin:0;">Cầu Đúng / Sai 6 hàng (Soi nhịp 1-1, 2-1, 2-2, 3-1, 1-2-3, Đối xứng)</h3>
+  <span id="wlRoadStats" class="wl-badge-info">Đúng (✓): 0 | Sai (✗): 0</span>
+</div>
+<div class="table-container" id="containerWLRoad"><table id="wlRoadTable"></table></div>
 
-<!-- BigRoad result for ✓/✗ -->
-<h3>Cầu 6 hàng (Đúng / Sai)</h3>
-<table id="bigRoadResult"></table>
+<div class="panel">
+  <h3>Auto Quét PP & Cầu Đúng Sai</h3>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <div>% Min: <input id="scanMin" type="number" value="45" style="width:52px"></div>
+    <div>% Max: <input id="scanMax" type="number" value="55" style="width:52px"></div>
+    <button id="btnScan3" onclick="runScan(3)" style="background:#1976d2;color:#fff;padding:8px 12px;border-radius:6px;border:none;font-weight:700;cursor:pointer">Quét 3h</button>
+    <button id="btnScan4" onclick="runScan(4)" style="background:#FF8C00;color:#fff;padding:8px 12px;border-radius:6px;border:none;font-weight:700;cursor:pointer">Quét 4h</button>
+  </div>
 
-<!-- Auto Quét box -->
-<div class="autoBox">
-  <h3>Auto Quét — 3 Hàng, 4 Hàng & 5 Hàng</h3>
-  <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
-    <div>Số ván (dùng để tính %): <input id="scanCount" type="number" value="30" style="width:90px"></div>
-    <div>% min: <input id="scanMin" type="number" value="40" style="width:70px"></div>
-    <div>% max: <input id="scanMax" type="number" value="60" style="width:70px"></div>
+  <div class="scanPatternBar">
+    <button type="button" class="btnPatternScan" id="btnPat_11" onclick="runPatternScan('11')">Quét 1 1</button>
+    <button type="button" class="btnPatternScan" id="btnPat_21" onclick="runPatternScan('21')">Quét 2 1</button>
+    <button type="button" class="btnPatternScan" id="btnPat_22" onclick="runPatternScan('22')">Quét 2 2</button>
+    <button type="button" class="btnPatternScan" id="btnPat_31" onclick="runPatternScan('31')">Quét 3 1</button>
+    <button type="button" class="btnPatternScan" id="btnPat_123" onclick="runPatternScan('123')">Quét 1 2 3</button>
+    <button type="button" class="btnPatternScan" id="btnPat_sym" onclick="runPatternScan('sym')">Quét đối xứng</button>
+    <button type="button" class="btnPatternScan" id="btnPat_miss" onclick="runPatternScan('miss')">Quét mít dài</button>
+    <button type="button" class="btnPatternScan" id="btnPat_pin" onclick="runPatternScan('pin')">Quét pin dài</button>
+  </div>
 
-    <!-- Quét 3 hàng -->
-    <div>
-      <button onclick="runScan3()" style="background:#1976d2;color:#fff;padding:8px 12px;border-radius:6px">
-        Quét 3 hàng
-      </button>
+  <div id="scanModeStatus" class="scanModeStatus"></div>
+  <div id="scanResults" style="margin-top:8px;"></div>
+</div>
+
+<!-- =========================================================
+     QUẢN LÝ VỐN (QLV)
+     ========================================================= -->
+<div class="panel" id="qlvPanel">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+    <h3 style="margin:0;">💰 Quản Lý Vốn & Dãy Cược (Đơn vị: k)</h3>
+    <label style="font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px;">
+      <input type="checkbox" id="qlvAutoSync" checked onchange="refreshAll()"> Tự khớp lệnh theo dự đoán chính
+    </label>
+  </div>
+
+  <div class="qlv-stats">
+    <div class="stat-box">
+      <small>Cửa & Tiền vào</small>
+      <strong id="qlvNextStake" style="color:var(--primary)">Chờ PP</strong>
     </div>
-
-    <!-- Quét 4 hàng -->
-    <div>
-      <button onclick="runScan4()" style="background:#FF8C00;color:#fff;padding:8px 12px;border-radius:6px">
-        Quét 4 hàng
-      </button>
+    <div class="stat-box">
+      <small>Tay hiện tại</small>
+      <strong id="qlvStepIndex">Tay 1 / 6</strong>
     </div>
-
-    <!-- Quét 5 hàng -->
-    <div>
-      <button onclick="runScan5()" style="background:#8E24AA;color:#fff;padding:8px 12px;border-radius:6px">
-        Quét 5 hàng
-      </button>
+    <div class="stat-box">
+      <small>Lãi/Lỗ phiên</small>
+      <strong id="qlvProfit">0k</strong>
     </div>
-
-    <div>
-      <button onclick="clearScanResults()" style="padding:8px 12px;border-radius:6px">Xóa kết quả</button>
+    <div class="stat-box">
+      <small>Trạng thái phiên</small>
+      <strong id="qlvSessionState" style="color:var(--success)">Đang chạy</strong>
     </div>
   </div>
 
-  <div><b>Danh sách PP tìm được:</b></div>
-  <div id="scanResults" class="ppList" style="margin-top:8px"></div>
+  <div class="qlv-grid">
+    <div class="qlv-group">
+      <label>Min Sòng (k)</label>
+      <input type="number" id="minStake" value="10" min="1" oninput="updateQLVFromInputs(true)">
+    </div>
+    <div class="qlv-group">
+      <label>Chọn Preset Nhanh</label>
+      <select id="stepPreset" onchange="applyQLVPreset()">
+        <option value="1,2,5,11,23,48" selected>Ct: 1, 2, 5, 11, 23, 48 (Tổng 90x)</option>
+        <option value="1,3,7,15,31,63">Ct: 1, 3, 7, 15, 31, 63 (Tổng 120x)</option>
+        <option value="bcr2win">BCR 2 Lệnh Win (15 tay)</option>
+        <option value="fib">Fibonacci (6 tay)</option>
+        <option value="custom">✏️ Nhập dãy cược tùy ý</option>
+      </select>
+    </div>
+  </div>
 
-  <div style="margin-top:8px;color:#666;font-size:13px">
-    Lưu ý: click vào PP sẽ tự động áp dụng (set PP) và cập nhật toàn bộ bảng.
+  <div class="qlv-group" style="margin-bottom:8px;">
+    <label>Dãy Cược (phân cách bằng dấu phẩy)</label>
+    <input type="text" id="stepsInput" value="10,20,50,110,230,480" oninput="onQLVStepsChange()">
+  </div>
+
+  <div class="qlv-grid">
+    <div class="qlv-group">
+      <label>Mục Tiêu Chốt Lãi (k)</label>
+      <input type="number" id="targetProfit" value="150" oninput="renderQLV()">
+    </div>
+    <div class="qlv-group">
+      <label>Ngưỡng Cắt Lỗ (k)</label>
+      <input type="number" id="stopLoss" value="900" oninput="renderQLV()">
+    </div>
+  </div>
+
+  <div class="qlv-actions">
+    <button type="button" class="btn-action" style="background:#16a34a" onclick="recordQLVOutcome(true)">+ Thắng lệnh</button>
+    <button type="button" class="btn-action" style="background:#dc2626" onclick="recordQLVOutcome(false)">- Thua lệnh</button>
+    <button type="button" class="btn-action" style="background:#d97706" onclick="resetQLVSession()">🔄 Reset Lãi & Mở Khóa</button>
+    <button type="button" class="btn-action" style="background:#2563eb" onclick="playBeep()">🔊 Test Âm</button>
+  </div>
+
+  <div id="qlvAlertBox" class="qlv-status-alert"></div>
+  <div class="discipline-banner">
+    🛡️ Kỷ luật thép: Đúng, Đủ, Đều, thắng ít là thắng, còn hơn thua nhiều!
   </div>
 </div>
 
-<!-- warning -->
-<div class="warnBox">
-  <b class="blink">⚠️ CẢNH BÁO:</b> Công cụ chỉ dùng để thống kê & nghiên cứu mô hình. Không khuyến khích đánh thật.
-  <div style="margin-top:6px; font-weight:700; color:#1565c0">KỶ LUẬT & QUẢN LÝ VỐN:</div>
-  <ul style="margin:6px 0 0 18px">
-    <li>Đặt target, đạt là dừng.</li>
-    <li>Chạm ngưỡng lỗ thì nghỉ.</li>
-    <li>Không gấp thếp vô kỷ luật.</li>
-  </ul>
-  <!-- 🔧 LIÊN HỆ -->
-<div style="margin-top:8px;font-size:14px;font-weight:700">
-  📘 Facebook:
-  <a href="https://www.facebook.com/ghepsotunhien"
-     target="_blank"
-     style="color:#1565c0;text-decoration:none">
-    ghepsotunhien
-  </a>
-  <br>
-  📲 Telegram:
-  <a href="https://t.me/sohoc_thanbi"
-     target="_blank"
-     style="color:#1565c0;text-decoration:none">
-    @sohoc_thanbi
-  </a>
-</div>
+<!-- =========================================================
+     KỶ LUẬT 21 NGÀY
+     ========================================================= -->
+<div class="kl21-zone" id="kl21Zone" data-theme="blue">
+  <header class="kl21-hero">
+    <div class="kl21-hero-top">
+      <h2 class="kl21-hero-title">Kỷ Luật 21 Ngày</h2>
+      <div class="kl21-hero-right">
+        <div class="kl21-theme-dots" title="Đổi tông nền">
+          <button type="button" class="kl21-t-dot active" id="kl_th_blue" style="background:#dbeafe;" onclick="klSetTheme('blue')" title="Sáng Xanh"></button>
+          <button type="button" class="kl21-t-dot" id="kl_th_warm" style="background:#fef3c7;" onclick="klSetTheme('warm')" title="Kem Ấm"></button>
+          <button type="button" class="kl21-t-dot" id="kl_th_jade" style="background:#ccfbf1;" onclick="klSetTheme('jade')" title="Ngọc Tĩnh"></button>
+        </div>
+        <span class="kl21-pill-cycle" id="klCycleBadge">Chu kỳ #1</span>
+      </div>
+    </div>
+    <div class="kl21-mantra">"Đúng – Đủ – Đều: Thắng ít là thắng, còn hơn thua nhiều."</div>
+
+    <div class="kl21-kpi-grid">
+      <div class="kl21-kpi">
+        <div class="kl21-kpi-num" id="klKpiDone">0/21</div>
+        <div class="kl21-kpi-label">Ngày chuẩn</div>
+      </div>
+      <div class="kl21-kpi">
+        <div class="kl21-kpi-num" id="klKpiStreak">0</div>
+        <div class="kl21-kpi-label">Chuỗi đều</div>
+      </div>
+      <div class="kl21-kpi">
+        <div class="kl21-kpi-num" id="klKpiMorning">0</div>
+        <div class="kl21-kpi-label">Sáng kinh</div>
+      </div>
+      <div class="kl21-kpi">
+        <div class="kl21-kpi-num" id="klKpiSum">0</div>
+        <div class="kl21-kpi-label">Tổng 21 ngày</div>
+      </div>
+    </div>
+
+    <div class="kl21-meter">
+      <div class="kl21-meter-fill" id="klMeterFill"></div>
+    </div>
+  </header>
+
+  <section class="kl21-card">
+    <div class="kl21-day-bar">
+      <button type="button" class="kl21-btn-soft" onclick="klStepDay(-1)">◀ Trước</button>
+      <div>
+        <strong id="klDayHeading">Ngày 1 / 21</strong>
+        <small id="klDaySub">Chưa ghi nhận giờ đọc kinh sáng</small>
+      </div>
+      <button type="button" class="kl21-btn-soft" onclick="klStepDay(1)">Sau ▶</button>
+    </div>
+
+    <div class="kl21-ritual-box">
+      <div class="kl21-ritual-top">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--kl-ink-2);">Đồng hồ tĩnh tâm buổi sáng</div>
+          <div class="kl21-ritual-clock" id="klClockView">10:00</div>
+        </div>
+        <div class="kl21-ritual-controls">
+          <select id="klClockMins" onchange="klResetClock()">
+            <option value="5">5p</option>
+            <option value="10" selected>10p</option>
+            <option value="15">15p</option>
+            <option value="20">20p</option>
+          </select>
+          <button type="button" class="kl21-btn-primary" id="klClockStartBtn" onclick="klToggleClock()">Bắt đầu</button>
+          <button type="button" class="kl21-btn-soft" onclick="klResetClock()">Đặt lại</button>
+          <select id="klGlobalRateSelect" onchange="klChangeSpeechRate(this.value)">
+            <option value="0.8">Loa 0.8x</option>
+            <option value="0.95" selected>Loa 0.95x</option>
+            <option value="1.1">Loa 1.1x</option>
+          </select>
+          <button type="button" class="kl21-btn-soft" onclick="stopKl21Speak()">Tắt loa</button>
+        </div>
+      </div>
+      <div style="margin-top:6px;font-size:11px;color:var(--kl-ink-2);display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+        <span id="klLoaStatus">Chạm vào dòng bất kỳ trong khung karaoke để loa đọc ngay từ dòng đó</span>
+        <button type="button" class="kl21-btn-soft kl21-btn-xs" onclick="klMarkMorningDoneNow()">Xác nhận xong sáng</button>
+      </div>
+    </div>
+
+    <div id="klRulesList"></div>
+  </section>
+
+  <section class="kl21-card">
+    <div class="kl21-card-head">
+      <h3 class="kl21-card-title">Sáng – Trưa – Tối & Ca nhỏ (Ngày <span id="klShiftDayNo">1</span>)</h3>
+      <button type="button" class="kl21-btn-soft kl21-btn-xs" id="klToggleScoreBtn" onclick="klToggleScorePanel()">Ẩn/Hiện điểm ca</button>
+    </div>
+
+    <div class="kl21-score-panel" id="klScorePanel">
+      <div class="kl21-cfg-grid">
+        <div>
+          <label>Target chuẩn mỗi ca (+)</label>
+          <input type="text" inputmode="decimal" id="klCfgTarget" value="100" oninput="klUpdateConfig()">
+        </div>
+        <div>
+          <label>Giới hạn chốt âm (-)</label>
+          <input type="text" inputmode="decimal" id="klCfgStop" value="500" oninput="klUpdateConfig()">
+        </div>
+      </div>
+    </div>
+
+    <div id="klSessionsContainer"></div>
+
+    <div class="kl21-score-panel" id="klScoreSummaryPanel">
+      <div class="kl21-day-summary">
+        <span>Tổng kết Ngày <span id="klSumDayNo">1</span>:</span>
+        <span id="klSumDayVal">0</span>
+      </div>
+    </div>
+
+    <div class="kl21-note-box">
+      <input type="text" id="klDayNoteInput" placeholder="Ghi chú ngắn trong ngày (tâm trạng, mốc dừng ca, bài học)..." oninput="klUpdateNote()">
+    </div>
+
+    <div class="kl21-day-actions">
+      <button type="button" class="kl21-btn-danger" onclick="klFlagBadDay()">Đánh dấu phạm quy (Đỏ)</button>
+      <button type="button" class="kl21-btn-soft" onclick="klResetSelectedDay()">Xóa dữ liệu ngày này</button>
+    </div>
+  </section>
+
+  <section class="kl21-card">
+    <div class="kl21-card-head">
+      <h3 class="kl21-card-title">Bản đồ 21 ngày</h3>
+      <span class="kl21-card-sub">Chạm ô để chọn ngày</span>
+    </div>
+
+    <div id="klWeeksContainer"></div>
+
+    <div class="kl21-legend">
+      <span><i class="kl21-swatch" style="background:#4ade80;"></i>Đạt chuẩn</span>
+      <span><i class="kl21-swatch" style="background:#fbbf24;"></i>Chưa đủ</span>
+      <span><i class="kl21-swatch" style="background:#f87171;"></i>Phạm quy</span>
+      <span><i class="kl21-swatch" style="background:#e2e8f0;"></i>Trống</span>
+    </div>
+
+    <div class="kl21-tool-row">
+      <button type="button" class="kl21-btn-soft" onclick="klCopyReport()">Sao chép báo cáo</button>
+      <button type="button" class="kl21-btn-soft" onclick="klToggleDrawer('klBackupDrawer')">Sao lưu / Khôi phục</button>
+      <button type="button" class="kl21-btn-soft" onclick="klToggleDrawer('klProfileDrawer')">Dấu sâu & Lưu trữ</button>
+      <button type="button" class="kl21-btn-danger" onclick="klNewCycle()">Chu kỳ 21 ngày mới</button>
+    </div>
+
+    <div class="kl21-drawer" id="klBackupDrawer">
+      <textarea id="klJsonBox" placeholder="Dán mã JSON để khôi phục chuỗi 21 ngày của bạn..."></textarea>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="kl21-btn-primary" onclick="klExportJson()">Lấy mã JSON hiện tại</button>
+        <button type="button" class="kl21-btn-soft" onclick="klImportJson()">Khôi phục từ JSON</button>
+      </div>
+    </div>
+
+    <div class="kl21-drawer" id="klProfileDrawer">
+      <div class="kl21-profile-row">
+        <div>
+          <label>Dấu sâu / Mã hồ sơ riêng</label>
+          <input type="text" id="klProfileInput" onchange="klSwitchProfile()">
+        </div>
+        <div>
+          <label>Chế độ lưu dữ liệu</label>
+          <select id="klModeSelect" onchange="klSwitchMode()">
+            <option value="local">Lưu trên máy này (localStorage)</option>
+            <option value="session">Tạm thời theo phiên (sessionStorage)</option>
+          </select>
+        </div>
+      </div>
+      <div class="kl21-env-bar">
+        <span id="klEnvStatus">Đang khởi tạo...</span>
+        <button type="button" class="kl21-btn-soft kl21-btn-xs" onclick="klNewDeviceProfile()">Đổi mã máy mới</button>
+      </div>
+    </div>
+  </section>
 </div>
 
 <script>
-/* ================= CONFIG & DATA ================= */
-const rows = 6, cols = 70; // main 6 hàng (bảng chính)
-let currentIndex = 0;
+/* =========================================================
+   1. 5GAME, BẢNG CẦU ĐÚNG/SAI 6 HÀNG, GIẢ LẬP 0.5S & AUTO QUÉT
+   ========================================================= */
+const rows = 6, maxCols = 200;
 let inputHistory = [];
-let LH_PP = []; // current PP sequence (characters like 'B','P' etc.)
-let isLocked = false;
+let LH_PP = [];
+let currentOffset = 0;
+let previewChar = null;
+let previewTimer = null;
+let currentMainPred = null;
+let qlvUndoStack = [];
+let activeScanState = null; // { type: '3h'|'4h'|'pattern', mode: string }
+
+function buildDistinctPP(rawList, minHammingDist = 3, maxCount = 16) {
+  const unique = Array.from(new Set(rawList));
+  const picked = [];
+  for (const cand of unique) {
+    const tooClose = picked.some(existing => {
+      if (existing.length !== cand.length) return false;
+      let diff = 0;
+      for (let i = 0; i < cand.length; i++) {
+        if (existing[i] !== cand[i]) diff++;
+      }
+      return diff < minHammingDist;
+    });
+    if (!tooClose) {
+      picked.push(cand);
+      if (picked.length >= maxCount) break;
+    }
+  }
+  return picked.length ? picked : unique.slice(0, maxCount);
+}
 
 const gameConfig = {
   'Baccarat': {
-    btn1:'P', btn2:'B', color1:'#1E90FF', color2:'#E53935',
-    pp: [
-'BBPPBPBPPB','PBPPBBPBBP','BPPBBPBPPB','PPBBPPBPBB','BPBPPBBPPB',
-'BBPBPPBPPB','PPBPBPPBBP','BPPBPPBBPB','PBBPPBBPBP','BBPBBPPPBB',
-'PBPBBPPBPB','BPBBPPBBPP','PPBBPBPBBP','BBPPBPBBPP','PBBPPBPBBP',
-'BPBPPBBPBP','PPBPBBPPPB','BBPBPPBBPP','PBBPPBPPBB','BPPBBPPBPB',
-'PPBPPBBPBP','BPBPBBPPBP','BBPPBBPBPP','PBPPBBPBPP','BPBBPPBPPB',
-'PPBBPPBPBP','BPPBPBPPBB','PBBPBPPBBP','BBPBBPPBPB','PBPBPPBBBP'
-]
+    btn1: 'P', btn2: 'B', color1: '#1E90FF', color2: '#E53935',
+    pp: buildDistinctPP([
+      'BBPPBPBPPB','PBPPBBPBBP','BPPBBPBPPB','PPBBPPBPBB','BPBPPBBPPB',
+      'PPBPBPPBBP','PBBPPBBPBP','BBPBBPPPBB','PBPBBPPBPB','BPBBPPBBPP',
+      'PPBBPBPBBP','PPBPBBPPPB','PBBPPBPPBB','BPBPBBPPBP','BBPPBBPBPP',
+      'PPBBPPBPBP','BPPBPBPPBB','PBBPBPPBBP','BBPBBPPBPB','PBPBPPBBBP'
+    ], 3, 14)
   },
-  'Tài Xỉu': {
-    btn1:'X', btn2:'T', color1:'#1E90FF', color2:'#E53935',
-    pp: [
-'TTXXXTXTXXT','XTXTTXTTXT','TXXTTXTXXT','XXTTXXTXTT','TXTXXTTXXT',
-'TTXTXXTXXX','XXTXTXXTTX','TXXXTXTTXT','XTTXXTTXTX','TTTTTXXXTT',
-'XTXTTXXTXT','TXTTXXTTXX','XXTTXTTTXT','TTXXTTXXTT','XTTXXTXTTX',
-'TXTXXTTTXT','XXTXTTXXXT','TTXTXXTTXX','XTTXXTXXTT','TXXTTXXTXT',
-'XXTXTXXTXT','TXTXXTTTXT','TTXXTTXTTT','XTXTXXTXTT','TXTTXXTXXT',
-'XXTTXXTXTX','TXXTXTXXTT','XTTXTXTTTX','TTXTTXXTXT','XTXTXXTTTX'
-]
-  },
-  'Chẵn/Lẻ': {
-    btn1:'L', btn2:'C', color1:'#1E90FF', color2:'#E53935',
-    pp: [
-'CCLLCLCLLC','LCLLCCLCLC','CLLCCLCLLC','LLCCLLCLCC','CLCLLCCLLC',
-'CCLCLCLLLC','LLLCLLLCCL','CLLLLCLLCL','LCCLLCCLCL','CCLCCLLLCC',
-'LCLCCLLCLC','CLCCLLCCLL','LLCCLCLCCL','CCLLCLCCLL','LCCLLCLCCL',
-'CLCLLCCLCL','LLCLLCCCLL','CCLCLLCCLL','LCCLLCLLCC','CLLCCLLCLC',
-'LLCLLCCLCL','CLCLLCCLCL','CCLLCCLCLL','LCLLCCLCLL','CLCCLLCLLC',
-'LLCCLLCLCL','CLLCLLCCLL','LCCLCLLCCL','CCLCCLLCLC','LCLCLLCCCL'
-]
-  },
-  'Chẵn/Lẻ 2': {
-    btn1:'L', btn2:'C', color1:'#E53935', color2:'#1E90FF',
-    pp: [
-'CCLLCLCLLC','LCLLCCLCLC','CLLCCLCLLC','LLCCLLCLCC','CLCLLCCLLC',
-'CCLCLCLLLC','LLLCLLLCCL','CLLLLCLLCL','LCCLLCCLCL','CCLCCLLLCC',
-'LCLCCLLCLC','CLCCLLCCLL','LLCCLCLCCL','CCLLCLCCLL','LCCLLCLCCL',
-'CLCLLCCLCL','LLCLLCCCLL','CCLCLLCCLL','LCCLLCLLCC','CLLCCLLCLC',
-'LLCLLCCLCL','CLCLLCCLCL','CCLLCCLCLL','LCLLCCLCLL','CLCCLLCLLC',
-'LLCCLLCLCL','CLLCLLCCLL','LCCLCLLCCL','CCLCCLLCLC','LCLCLLCCCL'
-]
+  'CL 2 Màu': {
+    btn1: 'C', btn2: 'L', color1: '#1E90FF', color2: '#E53935',
+    pp: buildDistinctPP([
+      'CCLLCLCLLC','LCLLCCLCLC','LLCCLLCLCC','CCLCLCLLLC','LLLCLLLCCL',
+      'CLLLLCLLCL','LCCLLCCLCL','CCLCCLLLCC','LCLCCLLCLC','CLCCLLCCLL',
+      'LLCLLCCCLL','CCLCLLCCLL','LCCLLCLLCC','CLLCCLLCLC','LCLCLLCCCL'
+    ], 3, 12)
   },
   'Long/Hổ': {
-    btn1:'L', btn2:'H', color1:'#E53935', color2:'#FFD54F',
-    pp: [
-'LLHHLHLHHL','HLHHLLHLHL','LHHLLHLHHL','HHLLHHLHLL','LHLHLLHLLH',
-'LLHLHHLHHH','HHLHLHHLLH','LHHHLHLLHL','HLLHLLLHLH','LLHLLHHHLL',
-'HLHLLHHLHL','LHLLHHLLHH','HHLLHLHLLH','LLHHLHLLHH','HLLHHLHLLH',
-'LHLHLLHLHL','HHLHLLHHHL','LLHLHHLLHH','HLLHHLHHLL','LHHLLHHHLH',
-'HHLHHLLHLH','LHLHLLHHLH','LLHHLLHLHH','HLHHLLHLHH','LHLLHHHLLH',
-'HHLLHHLHLH','LHHLHLHHLL','HLLHLHHLLH','LLHLLHHLHL','HLHLHHLLLH'
-]
+    btn1: 'L', btn2: 'H', color1: '#E53935', color2: '#FFD54F',
+    pp: buildDistinctPP([
+      'LLHHLHLHHL','HLHHLLHLHL','LHHLLHLHHL','HHLLHHLHLL','LHLHHLHLLH',
+      'LLHLHLLHLH','HHHLHHHLLH','LHHHHLHHHL','LLHLLHHHLL','HHLLHLHHLH',
+      'HHHLLHHLHL','LHLHHLLHLH','LHHHLHHLHH','LHLHLHHLHH'
+    ], 3, 12)
   },
-  'Roulette': {
-    btn1:'R', btn2:'B', color1:'#E53935', color2:'#000000',
-    pp: [
-'RRBBRBRBBR','BRBBRRBRBR','RBBRRBRBBR','BBRRBBRBRR','RBRBBRRBBR',
-'RRBRBBRBBB','BBRBRBBRRB','RBBBRBRRBR','BRRBBRRBRB','RRBRRBBBRR',
-'BRBRRRBRBR','RBRRBBRRBB','BBRRBRBRRB','RRBBRBRRBB','BRRBBRBRRB',
-'RBRBBRRBRB','BBRBRRBBBR','RRBRBBRRBB','BRRBBRBBRR','RBBRRBBRBR',
-'BBRBBRRBRB','RBRRBBRRBR','RRBBRRBRBB','BRBBRRBRBB','RBRRBBRBBR',
-'BBRRBBRBRB','RBBRBRRBBR','BRRBRBBBRB','RRBRRBBRBR','BRBRBBRRRB'
-]
+  'Tài Xỉu': {
+    btn1: 'X', btn2: 'T', color1: '#1E90FF', color2: '#E53935',
+    pp: buildDistinctPP([
+      'TTXXXTXTXXT','XTXTTXTTXT','TXXTTXTXXT','XXTTXXTXTT','TXTXXTTXXT',
+      'TTXTXXTXXX','XXTXTXXTTX','TXXXTXTTXT','XTTXXTTXTX','TTTTTXXXTT',
+      'TXTXXTTTXT','TTXXTTXTTT','XTXTXXTXTT','TXXTXTXXTT','XTTXTXTTTX'
+    ], 3, 12)
+  },
+  'Chẵn/Lẻ': {
+    btn1: 'L', btn2: 'C', color1: '#1E90FF', color2: '#E53935',
+    pp: buildDistinctPP([
+      'LLCCLCLLCC','CLLCLLCLCL','CCLLCCLCLL','LLCLLCLCCC','CCLCLLCLCC',
+      'LCCLLCLLCL','CLLCCLLCLL','LLCCLCLCCL','CCLCCLLCLC','LCLCLLCCCL',
+      'CCLLLLCLLC','LLCCCLLCLC','CLCCLLLCLL','LCCLCCLLCL'
+    ], 3, 12)
   }
 };
 
 let currentGame = 'Baccarat';
-let currentGameBtn1 = gameConfig[currentGame].btn1;
-let currentGameBtn2 = gameConfig[currentGame].btn2;
+let currentGameBtn1 = 'P', currentGameBtn2 = 'B';
 
-/* ========== TABLE ELEMENTS ========== */
-const mainTable = document.getElementById('mainTable');
-const bigRoadMain = document.getElementById('bigRoadMain');
-const lhTable = document.getElementById('lhTable');      // 3 rows + blank + money
-const lhTable2 = document.getElementById('lhTable2');    // 4 rows + blank + money
-const lhTable5 = document.getElementById('lhTable5');    // 5 rows + blank + money
-const bigRoadResult = document.getElementById('bigRoadResult');
+function syncInputLockState() {
+  const locked = Boolean(qlvState.locked);
+  const b1 = document.getElementById('btn1');
+  const b2 = document.getElementById('btn2');
+  if (b1) b1.disabled = locked;
+  if (b2) b2.disabled = locked;
+}
 
-const lhSelect = document.getElementById('lhSelect');
-const predLH = document.getElementById('predLH');
-const totalLH = document.getElementById('totalLH');
-const totalLH2 = document.getElementById('totalLH2');
-const totalLH5 = document.getElementById('totalLH5');
+function autoScrollRight() {
+  ['containerMain', 'containerWLRoad', 'containerPP1', 'containerPP2'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.scrollLeft = el.scrollWidth;
+  });
+}
 
-const scanResultsDiv = document.getElementById('scanResults');
+function clearPreview() {
+  clearTimeout(previewTimer);
+  previewTimer = null;
+  previewChar = null;
+}
 
-/* ========== CREATE TABLES ========== */
-function createMainTable(){
-  mainTable.innerHTML='';
-  for(let r=0;r<rows;r++){
+function previewNextOutcome(ch) {
+  clearTimeout(previewTimer);
+  previewChar = ch;
+  refreshAll();
+  previewTimer = setTimeout(() => {
+    previewChar = null;
+    previewTimer = null;
+    refreshAll();
+  }, 500);
+}
+
+function changeOffset(val) {
+  clearPreview();
+  currentOffset = val;
+  document.querySelectorAll('.btnL').forEach(b => b.classList.remove('active'));
+  document.getElementById('btnL'+val).classList.add('active');
+  refreshAll();
+  if (activeScanState && activeScanState.type === 'pattern') {
+    runPatternScan(activeScanState.mode, true);
+  } else {
+    autoPickBestPP();
+  }
+}
+
+function renderWinLossRoad(effHistory, hasSim) {
+  const wlTable = document.getElementById('wlRoadTable');
+  const statsEl = document.getElementById('wlRoadStats');
+  wlTable.innerHTML = '';
+
+  let wlSeq = [];
+  let winCount = 0;
+  let lossCount = 0;
+
+  if (LH_PP.length && effHistory.length) {
+    effHistory.forEach((char, idx) => {
+      const isWin = (char === LH_PP[idx % LH_PP.length]);
+      if (isWin) winCount++;
+      else lossCount++;
+      wlSeq.push(isWin ? '✓' : '✗');
+    });
+  }
+
+  let grid = Array.from({ length: rows }, () => Array(maxCols).fill(null));
+  let curR = 0, curC = 0;
+  let simR = -1, simC = -1;
+  const lastIdx = wlSeq.length - 1;
+
+  wlSeq.forEach((status, idx) => {
+    if (idx > 0 && status !== wlSeq[idx - 1]) {
+      curC++;
+      curR = 0;
+    } else if (idx > 0) {
+      if (curR + 1 < rows && grid[curR + 1][curC] === null) curR++;
+      else curC++;
+    }
+    if (curC < maxCols) {
+      grid[curR][curC] = status;
+      if (hasSim && idx === lastIdx) {
+        simR = curR;
+        simC = curC;
+      }
+    }
+  });
+
+  for (let r = 0; r < rows; r++) {
     const tr = document.createElement('tr');
-    for(let c=0;c<cols;c++){
+    for (let c = 0; c <= Math.max(curC, 25); c++) {
       const td = document.createElement('td');
+      if (grid[r][c]) {
+        const span = document.createElement('span');
+        const isW = (grid[r][c] === '✓');
+        span.className = (isW ? 'wl-dot-win' : 'wl-dot-loss') + (r === simR && c === simC ? ' sim-highlight' : '');
+        span.textContent = grid[r][c];
+        td.appendChild(span);
+      }
       tr.appendChild(td);
     }
-    mainTable.appendChild(tr);
+    wlTable.appendChild(tr);
+  }
+
+  if (statsEl) {
+    const runs = compressRuns(wlSeq);
+    const tailSummary = runs.slice(-5).map(r => `${r.len}${r.val}`).join(' ');
+    statsEl.textContent = wlSeq.length
+      ? `Đúng (✓): ${winCount} | Sai (✗): ${lossCount}${tailSummary ? ' • Nhịp cuối: ' + tailSummary : ''}`
+      : 'Đúng (✓): 0 | Sai (✗): 0';
   }
 }
 
-function createSubTable(table, rowCount=3){
-  table.innerHTML='';
-  for(let r=0;r<rowCount;r++){
-    const tr=document.createElement('tr');
-    for(let c=0;c<cols;c++) tr.appendChild(document.createElement('td'));
+function refreshAll() {
+  const workingHistory = previewChar ? inputHistory.concat([previewChar]) : inputHistory;
+  const effHistory = workingHistory.slice(currentOffset);
+  const lastIdx = effHistory.length - 1;
+  const hasSim = Boolean(previewChar && effHistory.length > 0);
+
+  const conf = gameConfig[currentGame];
+  const mainT = document.getElementById('mainTable');
+  mainT.innerHTML = '';
+  let grid = Array.from({ length: rows }, () => Array(maxCols).fill(null));
+  let curR = 0, curC = 0;
+  let simR = -1, simC = -1;
+
+  effHistory.forEach((char, idx) => {
+    if (idx > 0 && char !== effHistory[idx - 1]) { curC++; curR = 0; }
+    else if (idx > 0) { if (curR + 1 < rows && grid[curR+1][curC] === null) curR++; else curC++; }
+    if (curC < maxCols) {
+      grid[curR][curC] = char;
+      if (hasSim && idx === lastIdx) {
+        simR = curR;
+        simC = curC;
+      }
+    }
+  });
+
+  for (let r = 0; r < rows; r++) {
+    let tr = document.createElement('tr');
+    for (let c = 0; c <= Math.max(curC, 25); c++) {
+      let td = document.createElement('td');
+      if (grid[r][c]) {
+        let span = document.createElement('span');
+        span.className = 'dot' + (r === simR && c === simC ? ' sim-highlight' : '');
+        span.textContent = grid[r][c];
+        span.style.backgroundColor = (grid[r][c] === conf.btn1) ? conf.color1 : conf.color2;
+        if (conf.color2 === '#FFD54F' && grid[r][c] === 'H') span.style.color = '#000';
+        else span.style.color = '#fff';
+        td.appendChild(span);
+      }
+      tr.appendChild(td);
+    }
+    mainT.appendChild(tr);
+  }
+
+  renderWinLossRoad(effHistory, hasSim);
+  renderPPStandard(3, 'lhTable', 'totalLH', effHistory, hasSim);
+  renderPPStandard(4, 'lhTable2', 'totalLH2', effHistory, hasSim);
+  updatePrediction(effHistory);
+  renderQLV();
+  syncInputLockState();
+  setTimeout(autoScrollRight, 30);
+}
+
+function renderPPStandard(rs, tableId, totalId, effHistory, hasSim) {
+  const table = document.getElementById(tableId); table.innerHTML = '';
+  const displayCols = Math.max(Math.ceil(effHistory.length / rs) + 5, 25);
+  for(let r=0; r<rs; r++) {
+    let tr = document.createElement('tr');
+    for(let c=0; c<displayCols; c++) tr.appendChild(document.createElement('td'));
     table.appendChild(tr);
   }
-  // blank
-  const blank=document.createElement('tr');
-  for(let c=0;c<cols;c++){ const td=document.createElement('td'); td.className='blank'; blank.appendChild(td); }
+  let blank = document.createElement('tr');
+  for(let c=0; c<displayCols; c++){ let td=document.createElement('td'); td.className='blank'; blank.appendChild(td); }
   table.appendChild(blank);
-  // money row
-  const money=document.createElement('tr');
-  for(let c=0;c<cols;c++){ money.appendChild(document.createElement('td')); }
-  table.appendChild(money);
-}
-
-function createBigRoad(table){
-  table.innerHTML='';
-  const rowsBR = 6, colsBR = 100;
-  for(let r=0;r<rowsBR;r++){
-    const tr=document.createElement('tr');
-    for(let c=0;c<colsBR;c++) tr.appendChild(document.createElement('td'));
-    table.appendChild(tr);
+  let moneyRow = document.createElement('tr');
+  for(let c=0; c<displayCols; c++) moneyRow.appendChild(document.createElement('td'));
+  table.appendChild(moneyRow);
+  if(!LH_PP.length) return;
+  let sum = 0;
+  const lastIdx = effHistory.length - 1;
+  effHistory.forEach((char, idx) => {
+    const res = (char === LH_PP[idx % LH_PP.length]) ? '✓' : '✗';
+    const r = idx % rs, c = Math.floor(idx / rs);
+    if(c < displayCols) {
+      const td = table.rows[r].cells[c];
+      td.textContent = res;
+      td.className = ((res === '✓') ? 'correct' : 'wrong') + (hasSim && idx === lastIdx ? ' sim-highlight' : '');
+    }
+  });
+  for(let c=0; c<displayCols; c++) {
+    let col = []; for(let r=0; r<rs; r++) col.push(table.rows[r].cells[c].textContent);
+    if(col.includes('')) continue;
+    if(col.every(v => v === col[0])) { sum -= 7; table.rows[rs+1].cells[c].textContent = '-7'; table.rows[rs+1].cells[c].style.color = 'red'; }
+    else { sum += 1; table.rows[rs+1].cells[c].textContent = '+1'; table.rows[rs+1].cells[c].style.color = 'green'; }
   }
+  document.getElementById(totalId).textContent = sum;
 }
 
-/* ========== INIT UI ========== */
-function initUI(){
-  createMainTable();
-  createSubTable(lhTable,3);
-  createSubTable(lhTable2,4);
-  createSubTable(lhTable5,5); // <-- create 5-row table
-  createBigRoad(bigRoadMain);
-  createBigRoad(bigRoadResult);
-  populatePPSelect();
-  updateLockState();
-  qlvUpdateDisplay();
-  updatePrediction();
+function autoPickBestPP() {
+  const effHistory = inputHistory.slice(currentOffset);
+  if(!effHistory.length) return;
+  let best = null;
+  gameConfig[currentGame].pp.forEach(ppStr => {
+    let win = 0, flat = [];
+    effHistory.forEach((char, idx) => {
+      let isW = (char === ppStr[idx % ppStr.length]);
+      if(isW) win++; flat.push(isW?'✓':'✗');
+    });
+    let money = 0;
+    for(let i=0; i<Math.floor(flat.length/4); i++) {
+      let col = flat.slice(i*4, (i+1)*4);
+      if(col.every(v => v === col[0])) money -= 7; else money += 1;
+    }
+    let rate = Math.round((win / effHistory.length) * 100);
+    let lastMissIdx1 = (flat.length % 4 === 1 && flat[flat.length-1] === '✗') ? 1 : 0;
+    let score = money * 100 + (100 - Math.abs(50 - rate)) + (lastMissIdx1 * 500);
+    if(!best || score > best.score) best = { ppStr, score };
+  });
+  if(best) { LH_PP = best.ppStr.split(''); refreshAll(); }
 }
-window.onload = initUI;
 
-/* ========== GAME CHANGE & PP SELECT ========== */
-function populatePPSelect(){
-  lhSelect.innerHTML = '<option value="">-- Chọn PP --</option>';
-  const list = gameConfig[currentGame].pp;
-  for(const p of list){
-    const op = document.createElement('option');
-    op.value = p; op.textContent = p;
-    lhSelect.appendChild(op);
+function updatePrediction(effHistory) {
+  const predDiv = document.getElementById('predLH');
+  if(!qlvState.steps.length) qlvState.steps = parseStepsInput();
+  const stake = qlvState.steps[qlvState.stepIdx] || qlvState.steps[0];
+  const stepNum = qlvState.stepIdx + 1;
+  const totalSteps = qlvState.steps.length;
+
+  if(!LH_PP.length) {
+    currentMainPred = null;
+    predDiv.innerHTML = `
+      <div class="mainOrderCard">
+        <span style="font-weight:700;color:#64748b;">Chưa chọn PP</span>
+        <div class="orderInfoChips">
+          <span class="orderChip">Tay ${stepNum}/${totalSteps}</span>
+          <span class="orderChip money">Tiền: ${stake}k</span>
+        </div>
+      </div>`;
+    return;
   }
-}
 
-function changeGame(){
-  currentGame = document.getElementById('gameSelect').value;
-  currentGameBtn1 = gameConfig[currentGame].btn1;
-  currentGameBtn2 = gameConfig[currentGame].btn2;
-  // update button labels/colors
-  const btn1 = document.getElementById('btn1'), btn2 = document.getElementById('btn2');
-  btn1.textContent = currentGameBtn1; btn2.textContent = currentGameBtn2;
-  btn1.style.background = gameConfig[currentGame].color1;
-  btn2.style.background = gameConfig[currentGame].color2;
-  btn1.style.color = (gameConfig[currentGame].color1 === '#FFD54F' || gameConfig[currentGame].color1 === '#E53935') ? '#000' : '#fff';
-  btn2.style.color = (gameConfig[currentGame].color2 === '#FFD54F' || gameConfig[currentGame].color2 === '#E53935') ? '#000' : '#fff';
+  let win = 0;
+  effHistory.forEach((char, idx) => { if(char === LH_PP[idx % LH_PP.length]) win++; });
+  const rate = effHistory.length ? Math.round((win / effHistory.length) * 100) : 0;
+  const next = LH_PP[effHistory.length % LH_PP.length];
+  if (!previewChar) currentMainPred = next;
 
-  // reset
-  clearAll(false);
-  populatePPSelect();
-  updatePrediction();
-}
-
-/* ========== ADD / DELETE / CLEAR ========== */
-function addNumber(ch){
-  if(currentIndex >= rows*cols) return;
-  const r = currentIndex % rows;
-  const c = Math.floor(currentIndex / rows);
-  const td = mainTable.rows[r].cells[c];
-  td.textContent = ch;
-  // color cell according to game
   const conf = gameConfig[currentGame];
-  let bg = (ch === conf.btn1) ? conf.color1 : (ch === conf.btn2) ? conf.color2 : '#000';
-  td.style.backgroundColor = bg;
-  td.style.color = (bg === '#FFD54F' || bg === '#E53935' || bg === '#000') ? '#000' : '#fff';
+  const bg = next === conf.btn1 ? conf.color1 : conf.color2;
+  const txtColor = (conf.color2 === '#FFD54F' && next === 'H') ? '#000' : '#fff';
+
+  if (qlvState.locked) {
+    predDiv.innerHTML = `
+      <div class="mainOrderCard" style="border-color:#ef4444;background:#fef2f2;">
+        <span class="predBadge" style="background:${bg};color:${txtColor}">Cược: ${next} (${rate}%)</span>
+        <div class="orderInfoChips">
+          <span class="orderChip locked">🔒 ĐÃ KHÓA NHẬP (${qlvState.profit >= 0 ? '+' : ''}${qlvState.profit}k)</span>
+        </div>
+      </div>`;
+    return;
+  }
+
+  predDiv.innerHTML = `
+    <div class="mainOrderCard" style="border-color:${bg};">
+      <span class="predBadge" style="background:${bg};color:${txtColor}">Cược: ${next} (${rate}%)</span>
+      <div class="orderInfoChips">
+        <span class="orderChip">Tay ${stepNum} / ${totalSteps}</span>
+        <span class="orderChip money">Vào tiền: ${stake}k</span>
+      </div>
+    </div>`;
+}
+
+/* =========================================================
+   AUTO QUÉT CẦU ĐÚNG SAI: 1-1, 2-1, 2-2, 3-1, MÍT DÀI, PIN DÀI
+   (BỎ QUA BỘ LỌC % MIN/MAX — CHỈ LỌC THEO NHỊP CẦU ĐÚNG/SAI)
+   ========================================================= */
+function setActivePatternButton(modeKey) {
+  document.querySelectorAll('.btnPatternScan').forEach(btn => btn.classList.remove('active-scan'));
+  if (modeKey) {
+    const activeBtn = document.getElementById('btnPat_' + modeKey);
+    if (activeBtn) activeBtn.classList.add('active-scan');
+  }
+}
+
+function getWinLossSequence(ppStr, effHistory) {
+  const seq = [];
+  let win = 0;
+  for (let i = 0; i < effHistory.length; i++) {
+    const isW = (effHistory[i] === ppStr[i % ppStr.length]);
+    if (isW) win++;
+    seq.push(isW ? '✓' : '✗');
+  }
+  return { seq, win, rate: effHistory.length ? Math.round((win / effHistory.length) * 100) : 0 };
+}
+
+function compressRuns(seq) {
+  const runs = [];
+  for (const ch of seq) {
+    if (!runs.length || runs[runs.length - 1].val !== ch) {
+      runs.push({ val: ch, len: 1 });
+    } else {
+      runs[runs.length - 1].len++;
+    }
+  }
+  return runs;
+}
+
+function analyzePatternMetric(seq, mode) {
+  const n = seq.length;
+  if (!n) return { matched: false, score: 0, badge: '' };
+  const runs = compressRuns(seq);
+  const lastRun = runs[runs.length - 1];
+
+  if (mode === '11') {
+    let altLen = 1;
+    for (let i = n - 1; i > 0; i--) {
+      if (seq[i] !== seq[i - 1]) altLen++;
+      else break;
+    }
+    return {
+      matched: altLen >= 3,
+      score: altLen,
+      badge: `1-1 dài ${altLen} tay`
+    };
+  }
+
+  if (mode === '21') {
+    let cycleCount = 0;
+    let idx = runs.length - 1;
+    while (idx >= 1) {
+      const a = runs[idx].len;
+      const b = runs[idx - 1].len;
+      if ((a === 2 && b === 1) || (a === 1 && b === 2)) {
+        cycleCount += 2;
+        idx -= 2;
+      } else {
+        break;
+      }
+    }
+    if (cycleCount === 0 && runs.length >= 3) {
+      const r1 = runs[runs.length - 1].len;
+      const r2 = runs[runs.length - 2].len;
+      const r3 = runs[runs.length - 3].len;
+      if (r1 === 1 && r2 === 1 && r3 === 2) {
+        cycleCount = 2;
+      }
+    }
+    return {
+      matched: cycleCount >= 2,
+      score: cycleCount * 10 + (runs.length >= 2 ? runs[runs.length - 1].len + runs[runs.length - 2].len : 0),
+      badge: `Cầu 2-1 (${runs.slice(-4).map(r => r.len + r.val).join(' ')})`
+    };
+  }
+
+  if (mode === '22') {
+    let pairBlocks = 0;
+    let idx = runs.length - 1;
+    let partialTail = false;
+    if (idx >= 1 && runs[idx].len === 1 && runs[idx - 1].len === 2) {
+      partialTail = true;
+      idx -= 1;
+    }
+    while (idx >= 0 && runs[idx].len === 2) {
+      pairBlocks++;
+      idx--;
+    }
+    const effectiveUnits = pairBlocks * 2 + (partialTail ? 1 : 0);
+    return {
+      matched: pairBlocks >= 2 || (pairBlocks === 1 && partialTail && runs.length >= 3 && runs[runs.length - 3].len === 2),
+      score: effectiveUnits,
+      badge: `Cầu 2-2 (${runs.slice(-4).map(r => r.len + r.val).join(' ')})`
+    };
+  }
+
+  if (mode === '31') {
+    let cycleCount = 0;
+    let idx = runs.length - 1;
+    while (idx >= 1) {
+      const a = runs[idx].len;
+      const b = runs[idx - 1].len;
+      if ((a === 3 && b === 1) || (a === 1 && b === 3)) {
+        cycleCount += 2;
+        idx -= 2;
+      } else {
+        break;
+      }
+    }
+    if (cycleCount === 0 && runs.length >= 3) {
+      const r1 = runs[runs.length - 1].len;
+      const r2 = runs[runs.length - 2].len;
+      const r3 = runs[runs.length - 3].len;
+      if ((r1 <= 2 && r2 === 1 && r3 === 3) || (r1 === 1 && r2 === 3)) {
+        cycleCount = 2;
+      }
+    }
+    return {
+      matched: cycleCount >= 2,
+      score: cycleCount * 10 + lastRun.len,
+      badge: `Cầu 3-1 (${runs.slice(-4).map(r => r.len + r.val).join(' ')})`
+    };
+  }
+
+  if (mode === 'miss') {
+    const missLen = lastRun.val === '✗' ? lastRun.len : 0;
+    return {
+      matched: missLen >= 2,
+      score: missLen,
+      badge: `Mít ${missLen} tay`
+    };
+  }
+
+  if (mode === '123') {
+    // Kiểm tra bậc thang tăng (1-2-3) hoặc giảm (3-2-1) ở các cột cuối
+    let stepScore = 0;
+    let desc = '';
+    if (runs.length >= 3) {
+      const r1 = runs[runs.length - 1].len;
+      const r2 = runs[runs.length - 2].len;
+      const r3 = runs[runs.length - 3].len;
+      if (r3 === 1 && r2 === 2 && r1 >= 2) {
+        stepScore = 30 + r1;
+        desc = `1-2-${r1}`;
+      } else if (r3 === 3 && r2 === 2 && r1 >= 1) {
+        stepScore = 28 + r1;
+        desc = `3-2-${r1}`;
+      } else if (r2 === 1 && r1 === 2) {
+        stepScore = 18;
+        desc = `1-2 (đang lên 3)`;
+      } else if (r2 === 3 && r1 === 2) {
+        stepScore = 16;
+        desc = `3-2 (đang về 1)`;
+      }
+    } else if (runs.length === 2 && runs[0].len === 1 && runs[1].len === 2) {
+      stepScore = 15;
+      desc = `1-2 (đang lên 3)`;
+    }
+    return {
+      matched: stepScore > 0,
+      score: stepScore,
+      badge: desc ? `Bậc thang ${desc}` : `Nhịp ${runs.slice(-3).map(r => r.len + r.val).join(' ')}`
+    };
+  }
+
+  if (mode === 'sym') {
+    // Kiểm tra tính đối xứng gương của độ dài các cột gần nhất (VD: 2-1-2, 3-1-3, 1-2-1, 2-3-2, 3-2-3)
+    let symScore = 0;
+    let desc = '';
+    if (runs.length >= 5) {
+      const a = runs[runs.length - 5].len;
+      const b = runs[runs.length - 4].len;
+      const c = runs[runs.length - 3].len;
+      const d = runs[runs.length - 2].len;
+      const e = runs[runs.length - 1].len;
+      if (a === e && b === d) {
+        symScore = 40 + a + b + c;
+        desc = `${a}-${b}-${c}-${d}-${e}`;
+      }
+    }
+    if (!symScore && runs.length >= 3) {
+      const a = runs[runs.length - 3].len;
+      const b = runs[runs.length - 2].len;
+      const c = runs[runs.length - 1].len;
+      if (a === c && a !== b) {
+        symScore = 25 + a + b;
+        desc = `${a}-${b}-${c}`;
+      } else if (a !== b && c < a) {
+        symScore = 12;
+        desc = `${a}-${b}-${c} (chờ cân ${a})`;
+      }
+    }
+    return {
+      matched: symScore >= 25,
+      score: symScore,
+      badge: desc ? `Đối xứng ${desc}` : `Nhịp ${runs.slice(-4).map(r => r.len + r.val).join(' ')}`
+    };
+  }
+
+  return { matched: false, score: 0, badge: '' };
+}
+
+const PATTERN_LABELS = {
+  '11': 'Cầu 1 - 1 (Đúng/Sai xen kẽ dài nhất — Không giới hạn %)',
+  '21': 'Cầu 2 - 1 (Đang chạy nhịp 2-1 đúng sai — Không giới hạn %)',
+  '22': 'Cầu 2 - 2 (Đang chạy đoạn cuối cầu 2-2 đúng sai — Không giới hạn %)',
+  '31': 'Cầu 3 - 1 (Đang chạy nhịp 3-1 đúng sai — Không giới hạn %)',
+  '123': 'Cầu 1 - 2 - 3 / 3 - 2 - 1 (Bậc thang tăng/giảm — Không giới hạn %)',
+  'sym': 'Cầu Đối Xứng (Gương soi 2-1-2, 3-1-3, 1-2-1... — Không giới hạn %)',
+  'miss': 'Mít dài (Chuỗi Sai ✗ liên tiếp ở cuối — Không giới hạn %)',
+  'pin': 'Pin dài (Chuỗi Đúng ✓ liên tiếp ở cuối — Không giới hạn %)'
+};
+
+function runPatternScan(mode, keepSelection = false) {
+  clearPreview();
+  activeScanState = { type: 'pattern', mode };
+  setActivePatternButton(mode);
+
+  const res = document.getElementById('scanResults');
+  const statusEl = document.getElementById('scanModeStatus');
+  res.innerHTML = '';
+
+  const effHistory = inputHistory.slice(currentOffset);
+  if (!effHistory.length) {
+    statusEl.style.display = 'block';
+    statusEl.textContent = `Chế độ ${PATTERN_LABELS[mode]}: Chưa có dữ liệu bàn chính để quét.`;
+    return;
+  }
+
+  // Quét toàn bộ danh sách PP của game mà KHÔNG lọc qua % Min / % Max
+  const allEvaluated = gameConfig[currentGame].pp.map(ppStr => {
+    const { seq, rate } = getWinLossSequence(ppStr, effHistory);
+    const metric = analyzePatternMetric(seq, mode);
+    const tailStr = seq.slice(-6).join('');
+    return { ppStr, rate, seq, tailStr, ...metric };
+  });
+
+  const matchedList = allEvaluated.filter(x => x.matched);
+  const displayList = (matchedList.length ? matchedList : allEvaluated)
+    .sort((a, b) => b.score - a.score);
+
+  if (displayList.length && !keepSelection) {
+    LH_PP = displayList[0].ppStr.split('');
+    refreshAll();
+  }
+
+  statusEl.style.display = 'block';
+  statusEl.textContent = matchedList.length
+    ? `🔍 ${PATTERN_LABELS[mode]} — Tìm thấy ${matchedList.length} PP đang chạy (Top 1 đã đưa lên dự đoán)`
+    : `🔍 ${PATTERN_LABELS[mode]} — Chưa có cầu dài rõ rệt, tạm xếp PP sát nhịp nhất lên top`;
+
+  displayList.forEach((item, idx) => {
+    const div = document.createElement('div');
+    const isCurrent = LH_PP.join('') === item.ppStr;
+    div.className = 'ppItem' + (isCurrent ? ' active-pp' : '');
+    if (mode === 'miss') div.style.background = '#c62828';
+    else if (mode === 'pin') div.style.background = '#1565c0';
+    else if (!item.matched) div.style.background = '#64748b';
+
+    const rankPrefix = idx === 0 ? '🏆 #1 ' : `#${idx + 1} `;
+    div.innerHTML = `<span>${rankPrefix}${item.ppStr} (${item.rate}% | ${item.badge})</span><span class="tailTag">${item.tailStr}</span>`;
+    div.onclick = () => {
+      LH_PP = item.ppStr.split('');
+      refreshAll();
+      runPatternScan(mode, true);
+    };
+    res.appendChild(div);
+  });
+}
+
+function runScan(targetRows) {
+  clearPreview();
+  activeScanState = { type: targetRows === 3 ? '3h' : '4h', mode: null };
+  setActivePatternButton(null);
+  const statusEl = document.getElementById('scanModeStatus');
+  if (statusEl) statusEl.style.display = 'none';
+
+  const res = document.getElementById('scanResults'); res.innerHTML = '';
+  const effHistory = inputHistory.slice(currentOffset);
+  const minP = parseInt(document.getElementById('scanMin').value), maxP = parseInt(document.getElementById('scanMax').value);
+  if(!effHistory.length) return;
+  let scannedList = [];
+  gameConfig[currentGame].pp.forEach(ppStr => {
+    let win = 0, flat = [];
+    effHistory.forEach((char, idx) => {
+      let isW = (char === ppStr[idx % ppStr.length]);
+      if(isW) win++; flat.push(isW?'✓':'✗');
+    });
+    let money = 0;
+    for(let i=0; i<Math.floor(flat.length/targetRows); i++) {
+      let col = flat.slice(i*targetRows, (i+1)*targetRows);
+      if(col.every(v => v === col[0])) money -= 7; else money += 1;
+    }
+    let rate = Math.round((win / effHistory.length) * 100);
+    if(rate >= minP && rate <= maxP) scannedList.push({ ppStr, rate, money, diff50: Math.abs(50 - rate) });
+  });
+  scannedList.sort((a, b) => (b.money !== a.money) ? (b.money - a.money) : (a.diff50 - b.diff50));
+  scannedList.forEach(item => {
+    let div = document.createElement('div'); div.className = 'ppItem' + (LH_PP.join('') === item.ppStr ? ' active-pp' : '');
+    if(item.money < 0) div.style.background = '#d32f2f';
+    div.textContent = `${item.ppStr} (${item.rate}% | Tiền: ${item.money})`;
+    div.onclick = () => { LH_PP = item.ppStr.split(''); refreshAll(); runScan(targetRows); };
+    res.appendChild(div);
+  });
+}
+
+function addNumber(ch) {
+  if (qlvState.locked) return;
+  clearPreview();
+  const autoSync = document.getElementById('qlvAutoSync')?.checked;
+  const effBefore = inputHistory.slice(currentOffset);
+  const expectedBefore = LH_PP.length ? LH_PP[effBefore.length % LH_PP.length] : null;
+
+  qlvUndoStack.push({
+    stepIdx: qlvState.stepIdx,
+    profit: qlvState.profit,
+    locked: qlvState.locked,
+    synced: Boolean(autoSync && expectedBefore)
+  });
+
+  if (autoSync && expectedBefore) {
+    const isWin = (ch === expectedBefore);
+    recordQLVOutcome(isWin, true);
+  }
+
   inputHistory.push(ch);
-  updateRef(r,c,ch);
-  currentIndex++;
-  updateAllViews();
+  refreshAll();
+
+  if (activeScanState && activeScanState.type === 'pattern') {
+    runPatternScan(activeScanState.mode, true);
+  }
 }
 
-function deleteLast(){
-  if(currentIndex <= 0) return;
-  currentIndex--;
-  const r = currentIndex % rows;
-  const c = Math.floor(currentIndex / rows);
-  mainTable.rows[r].cells[c].textContent = '';
-  mainTable.rows[r].cells[c].style.backgroundColor = '';
-  mainTable.rows[r].cells[c].style.color = '';
+function deleteLast() {
+  clearPreview();
+  if (!inputHistory.length) return;
   inputHistory.pop();
-
-  // clear all derived tables first, then rebuild from inputHistory
-  // ensure lhTable, lhTable2, lhTable5 cleared
-  createSubTable(lhTable,3);
-  createSubTable(lhTable2,4);
-  createSubTable(lhTable5,5);
-
-  recheckAll();
-  updateAllViews();
-}
-
-function clearAll(resetQLV=true){
-  currentIndex = 0;
-  inputHistory = [];
-  LH_PP = [];
-  createMainTable();
-  createSubTable(lhTable,3);
-  createSubTable(lhTable2,4);
-  createSubTable(lhTable5,5);
-  createBigRoad(bigRoadMain);
-  createBigRoad(bigRoadResult);
-  updatePrediction();
-  if(resetQLV) qlvResetManual();
-}
-
-/* ========== REFRESH / RECHECK ========== */
-function recheckAll(){
-  for(let i=0;i<inputHistory.length;i++){
-    const r = i % rows, c = Math.floor(i/rows);
-    const val = inputHistory[i];
-    const td = mainTable.rows[r].cells[c];
-    td.textContent = val;
-    const conf = gameConfig[currentGame];
-    const bg = (val===conf.btn1)?conf.color1:(val===conf.btn2)?conf.color2:'#000';
-    td.style.backgroundColor = bg;
-    td.style.color = (bg === '#FFD54F' || bg === '#E53935' || bg === '#000') ? '#000' : '#fff';
-    updateRef(r,c,val);
+  const prevQlv = qlvUndoStack.pop();
+  if (prevQlv && prevQlv.synced) {
+    qlvState.stepIdx = prevQlv.stepIdx;
+    qlvState.profit = prevQlv.profit;
+    qlvState.locked = prevQlv.locked;
+    checkTargetStop(true);
+  }
+  refreshAll();
+  if (activeScanState && activeScanState.type === 'pattern') {
+    runPatternScan(activeScanState.mode, true);
   }
 }
 
-/* ========== BUILD 3-H ROWS FROM 6-H LOGIC ========== */
-/*
-Mapping: we store pp array LH_PP (length maybe k).
-updateRef maps each main table entry to corresponding ✓/✗ in lhTable (3 rows view):
-- logicIndex = row + col*rows  (index in sequence along 6 rows)
-- reference char = LH_PP[logicIndex % LH_PP.length]
-- compare actual char === reference -> ✓ else ✗
-- display mapping: 6-row => 3-row view by block: block = Math.floor(row/3) (0 or 1)
-  displayCol = col*2 + block
-  displayRow = row % 3
-*/
-function updateRef(row, col, char){
-  if(!LH_PP || LH_PP.length===0) return;
-  const logicIndex = row + col * rows;
-  const refChar = LH_PP[logicIndex % LH_PP.length];
-  const val = (char === refChar) ? '✓' : '✗';
-  const block = Math.floor(row/3);
-  const displayRow = row % 3;
-  const displayCol = col*2 + block;
-  if(!lhTable.rows[displayRow] || !lhTable.rows[displayRow].cells[displayCol]) return;
-  const td = lhTable.rows[displayRow].cells[displayCol];
-  td.textContent = val;
-  td.className = (val === '✓') ? 'correct' : 'wrong';
-}
-
-/* ========== UPDATE LHTABLE2 (4 rows) from lhTable (3 rows) ========== */
-function updateLHTable2FromLH1(){
-  // flatten lhTable 3 rows sequence left-to-right
-  let flat = [];
-  const totalCols = lhTable.rows[0].cells.length;
-  for(let c=0;c<totalCols;c++){
-    for(let r=0;r<3;r++){
-      const v = lhTable.rows[r].cells[c].textContent.trim();
-      if(v !== '') flat.push(v);
+function clearAll() {
+  if(confirm("Xóa bàn mới và mở khóa toàn bộ?")) {
+    clearPreview();
+    inputHistory = [];
+    qlvUndoStack = [];
+    qlvState.stepIdx = 0;
+    qlvState.profit = 0;
+    qlvState.locked = false;
+    const alertBox = document.getElementById('qlvAlertBox');
+    alertBox.className = 'qlv-status-alert';
+    alertBox.textContent = '';
+    refreshAll();
+    if (activeScanState && activeScanState.type === 'pattern') {
+      runPatternScan(activeScanState.mode, true);
     }
   }
-  // fill 4 rows
-  const rows4 = [[],[],[],[]];
-  for(let i=0;i<flat.length;i++){
-    const r = i % 4;
-    const c = Math.floor(i/4);
-    rows4[r][c] = flat[i];
+}
+
+function changeGame() {
+  clearPreview();
+  currentGame = document.getElementById('gameSelect').value;
+  const c = gameConfig[currentGame];
+  currentGameBtn1 = c.btn1; currentGameBtn2 = c.btn2;
+  const b1 = document.getElementById('btn1'), b2 = document.getElementById('btn2');
+  const s1 = document.getElementById('simBtn1'), s2 = document.getElementById('simBtn2');
+  b1.textContent = c.btn1; b1.style.background = c.color1;
+  b2.textContent = c.btn2; b2.style.background = c.color2;
+  if (s1) {
+    s1.textContent = `?${c.btn1}`;
+    s1.style.background = c.color1;
+    s1.style.color = '#fff';
   }
-  // render
-  for(let r=0;r<4;r++){
-    for(let c=0;c<cols;c++){
-      const td = lhTable2.rows[r].cells[c];
-      const val = rows4[r][c] || '';
-      td.textContent = val;
-      td.className = (val==='✓') ? 'correct' : (val==='✗') ? 'wrong' : '';
+  if (s2) {
+    s2.textContent = `?${c.btn2}`;
+    s2.style.background = c.color2;
+    s2.style.color = (c.color2 === '#FFD54F' && c.btn2 === 'H') ? '#000' : '#fff';
+  }
+  refreshAll();
+  if (activeScanState && activeScanState.type === 'pattern') {
+    runPatternScan(activeScanState.mode, false);
+  }
+}
+
+/* =========================================================
+   2. QUẢN LÝ VỐN (QLV) — MẶC ĐỊNH 1, 2, 5, 11, 23, 48 = 90 (900k)
+   ========================================================= */
+const DEFAULT_SEQ_BASE = [1, 2, 5, 11, 23, 48];
+let qlvState = {
+  stepIdx: 0,
+  profit: 0,
+  locked: false,
+  steps: DEFAULT_SEQ_BASE.map(n => n * 10)
+};
+
+function playBeep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.frequency.value = 660;
+    gain.gain.value = 0.12;
+    osc.start();
+    setTimeout(() => { osc.stop(); ctx.close(); }, 180);
+  } catch (e) {}
+}
+
+function parseStepsInput() {
+  const raw = document.getElementById('stepsInput').value.trim();
+  const minS = Math.max(1, parseFloat(document.getElementById('minStake').value) || 10);
+  if (!raw) return DEFAULT_SEQ_BASE.map(n => n * minS);
+  const parts = raw.split(',').map(x => parseFloat(x.trim())).filter(n => !isNaN(n) && n > 0);
+  return parts.length ? parts : DEFAULT_SEQ_BASE.map(n => n * minS);
+}
+
+function applyQLVPreset() {
+  const preset = document.getElementById('stepPreset').value;
+  const minS = Math.max(1, parseFloat(document.getElementById('minStake').value) || 10);
+  const stepsEl = document.getElementById('stepsInput');
+  if (preset === '1,2,5,11,23,48') {
+    stepsEl.value = DEFAULT_SEQ_BASE.map(n => n * minS).join(',');
+  } else if (preset === '1,3,7,15,31,63') {
+    stepsEl.value = [1,3,7,15,31,63].map(n => n * minS).join(',');
+  } else if (preset === 'bcr2win') {
+    stepsEl.value = [1,1,2,3,4,5,7,9,12,16,22,30,40,55,75].map(n => n * minS).join(',');
+  } else if (preset === 'fib') {
+    stepsEl.value = [1,1,2,3,5,8].map(n => n * minS).join(',');
+  }
+  onQLVStepsChange();
+}
+
+function onQLVStepsChange() {
+  qlvState.steps = parseStepsInput();
+  if (qlvState.stepIdx >= qlvState.steps.length) qlvState.stepIdx = 0;
+  const totalLoss = qlvState.steps.reduce((a, b) => a + b, 0);
+  document.getElementById('stopLoss').value = totalLoss;
+  updatePrediction(inputHistory.slice(currentOffset));
+  renderQLV();
+}
+
+function updateQLVFromInputs(recalcPreset) {
+  if (recalcPreset && document.getElementById('stepPreset').value !== 'custom') {
+    applyQLVPreset();
+  } else {
+    onQLVStepsChange();
+  }
+}
+
+function recordQLVOutcome(isWin, silentFromBoard = false) {
+  if (qlvState.locked) {
+    if (!silentFromBoard) {
+      alert('Phiên đã chạm target hoặc cắt lỗ. Bấm "Reset Lãi & Mở Khóa" để tiếp tục.');
     }
+    return;
   }
-  // recalc money for lhTable2
-  calcMoney3x4(lhTable2, 4);
+  const stake = qlvState.steps[qlvState.stepIdx] || qlvState.steps[0];
+  if (isWin) {
+    qlvState.profit += stake;
+    qlvState.stepIdx = 0;
+  } else {
+    qlvState.profit -= stake;
+    qlvState.stepIdx = Math.min(qlvState.stepIdx + 1, qlvState.steps.length - 1);
+  }
+  checkTargetStop();
+  if (!silentFromBoard) {
+    updatePrediction(inputHistory.slice(currentOffset));
+    renderQLV();
+    syncInputLockState();
+  }
 }
 
-/* ========== UPDATE LHTABLE5 (5 rows) from lhTable (3 rows) ========== */
-function updateLHTable5FromLH1(){
-  // flatten lhTable 3 rows sequence left-to-right
-  let flat = [];
-  const totalCols = lhTable.rows[0].cells.length;
-  for(let c=0;c<totalCols;c++){
-    for(let r=0;r<3;r++){
-      const v = lhTable.rows[r].cells[c].textContent.trim();
-      if(v !== '') flat.push(v);
+function checkTargetStop(silent = false) {
+  const target = parseFloat(document.getElementById('targetProfit').value) || 150;
+  const stop = Math.abs(parseFloat(document.getElementById('stopLoss').value) || 900);
+  const alertBox = document.getElementById('qlvAlertBox');
+  alertBox.className = 'qlv-status-alert';
+  if (qlvState.profit >= target) {
+    qlvState.locked = true;
+    alertBox.className = 'qlv-status-alert win';
+    alertBox.textContent = `🎉 Đã đạt target +${qlvState.profit}k — Đã khóa nhập kết quả! Bấm "Reset Lãi & Mở Khóa" để tiếp tục.`;
+    if (!silent) playBeep();
+  } else if (qlvState.profit <= -stop) {
+    qlvState.locked = true;
+    alertBox.className = 'qlv-status-alert loss';
+    alertBox.textContent = `🛑 Đã chạm cắt lỗ ${qlvState.profit}k — Đã khóa nhập kết quả! Bấm "Reset Lãi & Mở Khóa" để tiếp tục.`;
+    if (!silent) playBeep();
+  } else {
+    alertBox.textContent = '';
+  }
+}
+
+function resetQLVSession() {
+  qlvState.stepIdx = 0;
+  qlvState.profit = 0;
+  qlvState.locked = false;
+  qlvUndoStack = [];
+  const alertBox = document.getElementById('qlvAlertBox');
+  alertBox.className = 'qlv-status-alert';
+  alertBox.textContent = '';
+  updatePrediction(inputHistory.slice(currentOffset));
+  renderQLV();
+  syncInputLockState();
+}
+
+function renderQLV() {
+  if (!qlvState.steps.length) qlvState.steps = parseStepsInput();
+  const nextStake = qlvState.steps[qlvState.stepIdx] || qlvState.steps[0];
+  const betLabel = currentMainPred ? `${currentMainPred} • ${nextStake}k` : `${nextStake}k`;
+  document.getElementById('qlvNextStake').textContent = betLabel;
+  document.getElementById('qlvStepIndex').textContent = `Tay ${qlvState.stepIdx + 1} / ${qlvState.steps.length}`;
+  const profitEl = document.getElementById('qlvProfit');
+  profitEl.textContent = `${qlvState.profit >= 0 ? '+' : ''}${qlvState.profit}k`;
+  profitEl.style.color = qlvState.profit >= 0 ? 'var(--success)' : 'var(--danger)';
+  const stateEl = document.getElementById('qlvSessionState');
+  stateEl.textContent = qlvState.locked ? 'Đã khóa' : 'Đang chạy';
+  stateEl.style.color = qlvState.locked ? 'var(--danger)' : 'var(--success)';
+}
+
+/* =========================================================
+   3. KỶ LUẬT 21 NGÀY
+   ========================================================= */
+const KL_RULES = [
+  { id: 'r1', name: '1. Đúng quy trình & tín hiệu', desc: 'Chỉ vào lệnh khi đủ điều kiện, không đánh cảm tính.' },
+  { id: 'r2', name: '2. Đủ kỷ luật chốt lãi / cắt lỗ', desc: 'Chạm target hoặc ngưỡng dừng là nghỉ đúng giờ.' },
+  { id: 'r3', name: '3. Đều nhịp tĩnh tâm & ghi chép', desc: 'Giữ tâm thế bình thản, cập nhật kết quả trung thực.' },
+  { id: 'r4', name: '4. Không gỡ gạc nóng vội', desc: 'Thua ca dừng ca, không bẻ gãy dãy vốn.' }
+];
+
+const KL_SESSIONS = [
+  { key: 'morning', title: 'Buổi Sáng', sub: 'Khởi động & giữ nhịp đầu ngày' },
+  { key: 'noon', title: 'Buổi Trưa', sub: 'Rà soát tâm thế & kỷ luật giữa ngày' },
+  { key: 'evening', title: 'Buổi Tối', sub: 'Tổng kết & giữ sự an tĩnh cuối ngày' }
+];
+
+const KL_CHANTS = [
+  {
+    label: 'Bài niệm giữ tâm vững vàng',
+    lines: [
+      'Thân an tâm tĩnh, hơi thở nhẹ nhàng.',
+      'Thắng không kiêu, thua không nản, giữ nhịp đều đặn.',
+      'Đúng quy trình, đủ giới hạn, đều mỗi ngày.',
+      'Thắng ít là thắng, còn hơn thua nhiều.'
+    ]
+  },
+  {
+    label: 'Bài nhắc kỷ luật dừng ca',
+    lines: [
+      'Đạt mục tiêu thì dừng, chạm ngưỡng cắt lỗ cũng dừng.',
+      'Không cố thêm một lệnh ngoài kế hoạch.',
+      'Giữ vốn là giữ cơ hội cho ngày mai.'
+    ]
+  }
+];
+
+function createEmptyDay() {
+  return {
+    rules: { r1: false, r2: false, r3: false, r4: false },
+    morningTime: '',
+    badFlag: false,
+    note: '',
+    sessions: {
+      morning: { count: 1, scores: [0,0,0,0,0], chantIdx: 0, customLines: null },
+      noon: { count: 1, scores: [0,0,0,0,0], chantIdx: 0, customLines: null },
+      evening: { count: 1, scores: [0,0,0,0,0], chantIdx: 0, customLines: null }
     }
-  }
-  // fill 5 rows (xếp theo hàng, mỗi cột chứa 5 phần)
-  const rows5 = [[],[],[],[],[]];
-  for(let i=0;i<flat.length;i++){
-    const r = i % 5;
-    const c = Math.floor(i/5);
-    rows5[r][c] = flat[i];
-  }
-  // render
-  for(let r=0;r<5;r++){
-    for(let c=0;c<cols;c++){
-      const td = lhTable5.rows[r].cells[c];
-      const val = rows5[r][c] || '';
-      td.textContent = val;
-      td.className = (val==='✓') ? 'correct' : (val==='✗') ? 'wrong' : '';
-    }
-  }
-  // recalc money for lhTable5
-  calcMoney5x(lhTable5,5);
+  };
 }
 
-/* ========== MONEY LV1 for 3-row tables (used by lhTable) ========== */
-function updateMoneyLH1(){
-  const moneyRow = lhTable.rows[4]; if(!moneyRow) return;
-  let sum=0;
-  const maxCol = lhTable.rows[0].cells.length;
-  for(let c=0;c<maxCol-1;c++){
-    const prev = [ lhTable.rows[0].cells[c].textContent, lhTable.rows[1].cells[c].textContent, lhTable.rows[2].cells[c].textContent ];
-    if(prev.includes('')){ moneyRow.cells[c].textContent=''; continue; }
-    if(prev.every(v=>v==='✓') || prev.every(v=>v==='✗')){ moneyRow.cells[c].textContent=''; continue; }
-    const vCount = prev.filter(x=>x==='✓').length;
-    const target = (vCount===1) ? '✓' : '✗';
-    const nextCol = [ lhTable.rows[0].cells[c+1].textContent, lhTable.rows[1].cells[c+1].textContent, lhTable.rows[2].cells[c+1].textContent ];
-    if(nextCol.includes(target)){ moneyRow.cells[c].textContent='+1'; moneyRow.cells[c].style.color='green'; sum+=1; }
-    else { moneyRow.cells[c].textContent='-7'; moneyRow.cells[c].style.color='red'; sum-=7; }
-  }
-  totalLH.textContent = sum;
+function createInitialKLData() {
+  return {
+    cycle: 1,
+    selectedDay: 1,
+    targetPerShift: 100,
+    stopPerShift: 500,
+    scoreHidden: false,
+    theme: 'blue',
+    days: Array.from({ length: 21 }, () => createEmptyDay())
+  };
 }
 
-/* ========== MONEY calc for 4-row table (simple rule: if all same -> -7 else +1) ========== */
-function calcMoney3x4(table, rowsCount){
-  const moneyRow = table.rows[rowsCount+1];
-  let sum=0;
-  for(let c=0;c<cols;c++){
-    const colvals = [];
-    for(let r=0;r<rowsCount;r++) colvals.push(table.rows[r].cells[c].textContent.trim());
-    if(colvals.includes('')){ moneyRow.cells[c].textContent=''; continue; }
-    const allSame = colvals.every(x=>x===colvals[0]);
-    if(allSame){ moneyRow.cells[c].textContent='-7'; moneyRow.cells[c].style.color='red'; sum-=7; }
-    else { moneyRow.cells[c].textContent='+1'; moneyRow.cells[c].style.color='green'; sum+=1; }
-  }
-  if(table === lhTable2) totalLH2.textContent = sum;
-  return sum;
+let klProfile = localStorage.getItem('kl21_profile') || ('device_' + Math.random().toString(36).slice(2, 8));
+let klStorageMode = localStorage.getItem('kl21_mode') || 'local';
+let klData = createInitialKLData();
+let klClockTimer = null;
+let klClockSec = 600;
+let klSpeechRate = 0.95;
+let klActiveKara = null;
+
+function getKlStorage() {
+  return klStorageMode === 'session' ? window.sessionStorage : window.localStorage;
 }
 
-/* ========== MONEY calc for 5-row table (XEN KẼ rule)
-   Rule: if column is alternating pattern (sen kẽ) of length 5:
-     - pattern A: ['✓','✗','✓','✗','✓']
-     - pattern B: ['✗','✓','✗','✓','✗']
-   then result = -7. Otherwise +1.
-   Empty cells => no money for that column.
-*/
-function calcMoney5x(table, rowsCount){
-  const moneyRow = table.rows[rowsCount+1];
-  let sum=0;
-  for(let c=0;c<cols;c++){
-    const colvals = [];
-    for(let r=0;r<rowsCount;r++) colvals.push(table.rows[r].cells[c].textContent.trim());
-    if(colvals.includes('')){ moneyRow.cells[c].textContent=''; continue; }
-    const patA = ['✓','✗','✓','✗','✓'];
-    const patB = ['✗','✓','✗','✓','✗'];
-    const isA = colvals.every((v,i)=>v===patA[i]);
-    const isB = colvals.every((v,i)=>v===patB[i]);
-    if(isA || isB){ moneyRow.cells[c].textContent='-7'; moneyRow.cells[c].style.color='red'; sum-=7; }
-    else { moneyRow.cells[c].textContent='+1'; moneyRow.cells[c].style.color='green'; sum+=1; }
-  }
-  totalLH5.textContent = sum;
-  return sum;
+function getKlStorageKey() {
+  return `kl21_state_${klProfile}`;
 }
 
-/* ========== BUILD 4-row & 5-row from 3-row and update money rows ========== */
-function rebuildAll4Tables(){
-  updateLHTable2FromLH1();
-  calcMoney3x4(lhTable2,4);
+function saveKLData() {
+  try {
+    getKlStorage().setItem(getKlStorageKey(), JSON.stringify(klData));
+    localStorage.setItem('kl21_profile', klProfile);
+    localStorage.setItem('kl21_mode', klStorageMode);
+  } catch (e) {}
 }
 
-function rebuildAll5Table(){
-  updateLHTable5FromLH1();
-  calcMoney5x(lhTable5,5);
-}
-
-/* ========== BIG ROAD builder (basic) ========== */
-function updateBigRoadFromSource(table, sourceTable, rowLimit=6){
-  createBigRoad(table);
-  let lastChar=null, col=0, row=0;
-  const totalCols = sourceTable.rows[0].cells.length;
-  for(let c=0;c<totalCols;c++){
-    for(let r=0;r<rowLimit;r++){
-      const cell = sourceTable.rows[r]?.cells[c];
-      if(!cell || cell.textContent==='') continue;
-      const ch = cell.textContent;
-      // preserve color if available, else fallback to correct/wrong style
-      const bg = cell.style.backgroundColor || (cell.classList.contains('correct')? '#cfe9ff' : cell.classList.contains('wrong')? '#ffe78a' : '');
-      if(lastChar===null) lastChar=ch;
-      else if(ch===lastChar) { row++; if(row>=6){ row=0; col++; } }
-      else { lastChar=ch; row=0; col++; }
-      if(col < 100 && row < 6){
-        const td = table.rows[row].cells[col];
-        td.textContent = ch;
-        td.style.backgroundColor = bg;
+function loadKLData() {
+  try {
+    const raw = getKlStorage().getItem(getKlStorageKey());
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      klData = Object.assign(createInitialKLData(), parsed);
+      if (!Array.isArray(klData.days) || klData.days.length !== 21) {
+        klData.days = Array.from({ length: 21 }, () => createEmptyDay());
       }
+    } else {
+      klData = createInitialKLData();
     }
+  } catch (e) {
+    klData = createInitialKLData();
   }
 }
 
-function updateAllViews(){
-  updateMoneyLH1();
-  rebuildAll4Tables();
-  rebuildAll5Table();
-  updateBigRoadFromSource(bigRoadMain, mainTable, 6);
-  updateBigRoadFromSource(bigRoadResult, lhTable, 3);
-  updatePrediction();
+function klSetTheme(theme) {
+  klData.theme = theme;
+  document.getElementById('kl21Zone').setAttribute('data-theme', theme);
+  document.querySelectorAll('.kl21-t-dot').forEach(d => d.classList.remove('active'));
+  const dot = document.getElementById('kl_th_' + theme);
+  if (dot) dot.classList.add('active');
+  saveKLData();
 }
 
-/* ========== PREDICTION % ========== */
-function updatePrediction(){
-  if(!LH_PP || LH_PP.length===0){ predLH.innerHTML = ''; return; }
-  const nextIndex = currentIndex;
-  const nextChar = LH_PP[nextIndex % LH_PP.length];
-  // compute percent from lhTable ✓/✗ counts
-  let correct=0, total=0;
-  for(let r=0;r<3;r++){
-    for(let c=0;c<lhTable.rows[0].cells.length;c++){
-      const v = lhTable.rows[r].cells[c].textContent;
-      if(v==='✓') { correct++; total++; }
-      else if(v==='✗') { total++; }
+function getDayScoreSum(dayObj) {
+  let total = 0;
+  KL_SESSIONS.forEach(s => {
+    const sess = dayObj.sessions[s.key];
+    for (let i = 0; i < sess.count; i++) {
+      total += parseFloat(sess.scores[i]) || 0;
     }
-  }
-  const p = total ? Math.round(correct*100/total) : 0;
-  const conf = gameConfig[currentGame];
-  const opposite = (nextChar === conf.btn1) ? conf.btn2 : conf.btn1;
-  const bg1 = (nextChar === conf.btn1) ? conf.color1 : conf.color2;
-  const bg2 = (opposite === conf.btn1) ? conf.color1 : conf.color2;
-  predLH.innerHTML =
-  `<span class="predBadge predBlue" style="background:${bg1}">${nextChar} ${p}%</span>
-   <span style="font-weight:800;color:#1976d2">Theo X:</span>
-   <span class="predBadge predRed" style="background:${bg2};margin-left:8px">${opposite} ${100-p}%</span>`;
+  });
+  return total;
 }
 
-/* ========== SET PP (from select or clicked PP) ========== */
-function setPP(){
-  const p = lhSelect.value.trim();
-  if(!p) return;
-  LH_PP = p.split('');
-  document.getElementById('mainTitle') && (document.getElementById('mainTitle').textContent = "Phương pháp: "+p);
-  // recompute all marks for history
-  // clear derived tables first
-  createSubTable(lhTable,3);
-  createSubTable(lhTable2,4);
-  createSubTable(lhTable5,5);
-
-  recheckAll();
-  updateAllViews();
+function getDayStatus(dayObj) {
+  if (dayObj.badFlag) return 'bad';
+  const ruleCount = Object.values(dayObj.rules).filter(Boolean).length;
+  const sum = getDayScoreSum(dayObj);
+  if (ruleCount >= 3 && sum >= 0) return 'ok';
+  if (ruleCount > 0 || sum !== 0 || dayObj.morningTime || dayObj.note) return 'warn';
+  return 'empty';
 }
 
-function applyCustomPP(){
-  const p = document.getElementById('customPP').value.trim().toUpperCase();
-  if(!p) { alert('Nhập PP!'); return; }
-  LH_PP = p.split('');
-  document.getElementById('mainTitle') && (document.getElementById('mainTitle').textContent = "Phương pháp (Tùy chỉnh): "+p);
-  createSubTable(lhTable,3);
-  createSubTable(lhTable2,4);
-  createSubTable(lhTable5,5);
-  recheckAll(); updateAllViews();
+function klStepDay(delta) {
+  klData.selectedDay = Math.min(21, Math.max(1, klData.selectedDay + delta));
+  saveKLData();
+  renderKL21();
 }
 
-/* ========== AUTO QUÉT LOGIC ========== */
-/* runScan3() and runScan4() remain the same behavior as previous file.
-   Add runScan5() which simulates 6->3 then flatten to 5 rows and compute money via calcMoney5x.
-*/
+function klSelectDay(d) {
+  klData.selectedDay = d;
+  saveKLData();
+  renderKL21();
+}
 
-function runScan3(){
-  scanResultsDiv.innerHTML = '';
-  const count = parseInt(document.getElementById('scanCount').value) || 30;
-  const minP = parseInt(document.getElementById('scanMin').value) || 48;
-  const maxP = parseInt(document.getElementById('scanMax').value) || 52;
+function klFormatClock(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
 
-  const candidates = gameConfig[currentGame].pp;
-  const results = [];
+function klResetClock() {
+  clearInterval(klClockTimer);
+  klClockTimer = null;
+  const mins = parseInt(document.getElementById('klClockMins').value, 10) || 10;
+  klClockSec = mins * 60;
+  document.getElementById('klClockView').textContent = klFormatClock(klClockSec);
+  document.getElementById('klClockStartBtn').textContent = 'Bắt đầu';
+}
 
-  for(const candidate of candidates){
-    const mapped = buildMappedArray(candidate.split(''));
-    const temp3 = createEmptyMatrix(3, cols);
-    for(let i=0;i<inputHistory.length;i++){
-      const row = i % rows;
-      const col = Math.floor(i / rows);
-      const logicIndex = row + col*rows;
-      const ref = mapped[logicIndex % mapped.length];
-      const val = (inputHistory[i] === ref) ? '✓' : '✗';
-      const block = Math.floor(row/3);
-      const displayRow = row % 3;
-      const displayCol = col*2 + block;
-      if(displayCol < cols) temp3[displayRow][displayCol] = val;
-    }
-    // compute money row for temp3
-    const moneyRow = [];
-    for(let c=0;c<cols-1;c++){
-      const prev = [ temp3[0][c]||'', temp3[1][c]||'', temp3[2][c]||'' ];
-      if(prev.includes('') ) { moneyRow[c] = ''; continue; }
-      if(prev.every(v=>v==='✓') || prev.every(v=>v==='✗')) { moneyRow[c] = ''; continue; }
-      const vCount = prev.filter(x=>x==='✓').length;
-      const target = (vCount===1) ? '✓' : '✗';
-      const nextCol = [ temp3[0][c+1]||'', temp3[1][c+1]||'', temp3[2][c+1]||'' ];
-      if(nextCol.includes(target)) moneyRow[c] = '+1';
-      else moneyRow[c] = '-7';
-    }
-    let lastIdx = -1;
-    for(let c=0;c<moneyRow.length;c++) if(moneyRow[c] !== '') lastIdx = c;
-    if(lastIdx === -1) continue;
-    if(moneyRow[lastIdx] !== '-7') continue;
-
-    let correct=0, tot=0;
-    for(let r=0;r<3;r++){
-      for(let c=0;c<cols;c++){
-        const v = temp3[r][c];
-        if(v==='✓'){ correct++; tot++; }
-        else if(v==='✗'){ tot++; }
-      }
-    }
-    const p = tot ? Math.round(correct*100/tot) : 0;
-    if(p < minP || p > maxP) continue;
-    results.push({pp:candidate, val:'-7', percent:p});
-  }
-
-  if(results.length === 0){
-    scanResultsDiv.innerHTML = '<div style="color:#666">Không tìm thấy PP thỏa mãn.</div>';
+function klToggleClock() {
+  const btn = document.getElementById('klClockStartBtn');
+  if (klClockTimer) {
+    clearInterval(klClockTimer);
+    klClockTimer = null;
+    btn.textContent = 'Tiếp tục';
     return;
   }
-  for(const r of results){
-    const el = document.createElement('div');
-    el.className = 'ppItem';
-    el.textContent = `${r.pp} (3h | val:${r.val} | ${r.percent}%)`;
-    el.onclick = ()=>{ applyScannedPP(r.pp); };
-    scanResultsDiv.appendChild(el);
-  }
+  btn.textContent = 'Tạm dừng';
+  klClockTimer = setInterval(() => {
+    if (klClockSec > 0) {
+      klClockSec--;
+      document.getElementById('klClockView').textContent = klFormatClock(klClockSec);
+    } else {
+      clearInterval(klClockTimer);
+      klClockTimer = null;
+      btn.textContent = 'Bắt đầu';
+      klMarkMorningDoneNow();
+      playBeep();
+    }
+  }, 1000);
 }
 
-function runScan4(){
-  scanResultsDiv.innerHTML = '';
-  const minP = parseInt(document.getElementById('scanMin').value) || 48;
-  const maxP = parseInt(document.getElementById('scanMax').value) || 52;
-  const candidates = gameConfig[currentGame].pp;
-  const results = [];
+function klMarkMorningDoneNow() {
+  const now = new Date();
+  const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  klData.days[klData.selectedDay - 1].morningTime = timeStr;
+  saveKLData();
+  renderKL21();
+}
 
-  for(const candidate of candidates){
-    const mapped = buildMappedArray(candidate.split(''));
-    const temp3 = createEmptyMatrix(3, cols);
-    for(let i=0;i<inputHistory.length;i++){
-      const row = i % rows;
-      const col = Math.floor(i / rows);
-      const logicIndex = row + col*rows;
-      const ref = mapped[logicIndex % mapped.length];
-      const val = (inputHistory[i] === ref) ? '✓' : '✗';
-      const block = Math.floor(row/3);
-      const displayRow = row % 3;
-      const displayCol = col*2 + block;
-      if(displayCol < cols) temp3[displayRow][displayCol] = val;
-    }
-    const flat = [];
-    for(let c=0;c<cols;c++) for(let r=0;r<3;r++) { if(temp3[r][c]) flat.push(temp3[r][c]); }
-    const rows4 = createEmptyMatrix(4, cols);
-    for(let i=0;i<flat.length;i++){ const r=i%4, c=Math.floor(i/4); if(c<cols) rows4[r][c] = flat[i]; }
-    const money = [];
-    for(let c=0;c<cols;c++){
-      const colvals = [rows4[0][c]||'', rows4[1][c]||'', rows4[2][c]||'', rows4[3][c]||''];
-      if(colvals.includes('')) { money[c] = ''; continue; }
-      const allSame = colvals.every(x=>x===colvals[0]);
-      money[c] = allSame ? '-7' : '+1';
-    }
-    let last = -1;
-    for(let c=0;c<money.length;c++) if(money[c] !== '') last = c;
-    if(last === -1) continue;
-    if(money[last] !== '-7') continue;
-    let correct=0, tot=0;
-    for(let r=0;r<4;r++) for(let c=0;c<cols;c++){ const v = rows4[r][c]; if(v==='✓'){ correct++; tot++; } else if(v==='✗') tot++; }
-    const p = tot ? Math.round(correct*100/tot) : 0;
-    if(p < minP || p > maxP) continue;
-    results.push({pp:candidate, val:'-7', percent:p});
-  }
+function klChangeSpeechRate(val) {
+  klSpeechRate = parseFloat(val) || 0.95;
+}
 
-  if(results.length === 0){
-    scanResultsDiv.innerHTML = '<div style="color:#666">Không tìm thấy PP thỏa mãn.</div>';
+function stopKl21Speak() {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  klActiveKara = null;
+  document.getElementById('klLoaStatus').textContent = 'Đã tắt loa';
+  renderSessions();
+}
+
+function speakFromLine(sessionKey, lineIdx) {
+  const sess = klData.days[klData.selectedDay - 1].sessions[sessionKey];
+  const lines = sess.customLines || KL_CHANTS[sess.chantIdx || 0].lines;
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('klLoaStatus').textContent = 'Trình duyệt không hỗ trợ đọc giọng nói.';
     return;
   }
-  for(const r of results){
-    const el = document.createElement('div');
-    el.className = 'ppItem';
-    el.textContent = `${r.pp} (4h | val:${r.val} | ${r.percent}%)`;
-    el.onclick = ()=>{ applyScannedPP(r.pp); };
-    scanResultsDiv.appendChild(el);
-  }
-}
-
-function runScan5(){
-  scanResultsDiv.innerHTML = '';
-  const minP = parseInt(document.getElementById('scanMin').value) || 40;
-  const maxP = parseInt(document.getElementById('scanMax').value) || 60;
-  const candidates = gameConfig[currentGame].pp;
-  const results = [];
-
-  for(const candidate of candidates){
-    const mapped = buildMappedArray(candidate.split(''));
-    // simulate 6->3
-    const temp3 = createEmptyMatrix(3, cols);
-    for(let i=0;i<inputHistory.length;i++){
-      const row = i % rows;
-      const col = Math.floor(i / rows);
-      const logicIndex = row + col*rows;
-      const ref = mapped[logicIndex % mapped.length];
-      const val = (inputHistory[i] === ref) ? '✓' : '✗';
-      const block = Math.floor(row/3);
-      const displayRow = row % 3;
-      const displayCol = col*2 + block;
-      if(displayCol < cols) temp3[displayRow][displayCol] = val;
+  window.speechSynthesis.cancel();
+  let idx = lineIdx;
+  function speakNext() {
+    if (idx >= lines.length) {
+      klActiveKara = null;
+      document.getElementById('klLoaStatus').textContent = 'Đã đọc xong bài.';
+      renderSessions();
+      return;
     }
-    // flatten then into 5 rows
-    const flat = [];
-    for(let c=0;c<cols;c++) for(let r=0;r<3;r++) { if(temp3[r][c]) flat.push(temp3[r][c]); }
-    const rows5 = createEmptyMatrix(5, cols);
-    for(let i=0;i<flat.length;i++){ const r=i%5, c=Math.floor(i/5); if(c<cols) rows5[r][c] = flat[i]; }
+    klActiveKara = { sessionKey, lineIdx: idx };
+    document.getElementById('klLoaStatus').textContent = `Đang đọc dòng ${idx + 1}/${lines.length}...`;
+    renderSessions();
+    const utter = new SpeechSynthesisUtterance(lines[idx]);
+    utter.lang = 'vi-VN';
+    utter.rate = klSpeechRate;
+    utter.onend = () => { idx++; speakNext(); };
+    utter.onerror = () => { klActiveKara = null; renderSessions(); };
+    window.speechSynthesis.speak(utter);
+  }
+  speakNext();
+}
 
-    // compute money with 5-row rule (sen kẽ patterns => -7)
-    const money = [];
-    for(let c=0;c<cols;c++){
-      const colvals = [rows5[0][c]||'', rows5[1][c]||'', rows5[2][c]||'', rows5[3][c]||'', rows5[4][c]||''];
-      if(colvals.includes('')) { money[c] = ''; continue; }
-      const patA = ['✓','✗','✓','✗','✓'];
-      const patB = ['✗','✓','✗','✓','✗'];
-      const isA = colvals.every((v,i)=>v===patA[i]);
-      const isB = colvals.every((v,i)=>v===patB[i]);
-      money[c] = (isA||isB) ? '-7' : '+1';
+function klToggleRule(ruleId) {
+  const d = klData.days[klData.selectedDay - 1];
+  d.rules[ruleId] = !d.rules[ruleId];
+  saveKLData();
+  renderKL21();
+}
+
+function klToggleScorePanel() {
+  klData.scoreHidden = !klData.scoreHidden;
+  saveKLData();
+  renderKL21();
+}
+
+function klUpdateConfig() {
+  klData.targetPerShift = parseFloat(document.getElementById('klCfgTarget').value) || 100;
+  klData.stopPerShift = Math.abs(parseFloat(document.getElementById('klCfgStop').value) || 500);
+  saveKLData();
+  renderSessions();
+  renderKPIs();
+}
+
+function klSetShiftCount(sessionKey, cnt) {
+  klData.days[klData.selectedDay - 1].sessions[sessionKey].count = parseInt(cnt, 10) || 1;
+  saveKLData();
+  renderSessions();
+  renderKL21();
+}
+
+function klSetShiftScore(sessionKey, idx, val) {
+  const num = parseFloat(val);
+  klData.days[klData.selectedDay - 1].sessions[sessionKey].scores[idx] = isNaN(num) ? 0 : num;
+  saveKLData();
+  renderKPIs();
+  renderWeeks();
+  updateDaySummary();
+}
+
+function klAdjustShiftScore(sessionKey, idx, deltaOrZero) {
+  const sess = klData.days[klData.selectedDay - 1].sessions[sessionKey];
+  if (deltaOrZero === 'zero') sess.scores[idx] = 0;
+  else if (deltaOrZero === 'toggle') sess.scores[idx] = -(parseFloat(sess.scores[idx]) || 0);
+  else sess.scores[idx] = (parseFloat(sess.scores[idx]) || 0) + deltaOrZero;
+  saveKLData();
+  renderSessions();
+  renderKPIs();
+  renderWeeks();
+}
+
+function klChangeChant(sessionKey, chantIdx) {
+  const sess = klData.days[klData.selectedDay - 1].sessions[sessionKey];
+  sess.chantIdx = parseInt(chantIdx, 10) || 0;
+  sess.customLines = null;
+  saveKLData();
+  renderSessions();
+}
+
+function klToggleEditChant(sessionKey) {
+  const el = document.getElementById(`klChantEdit_${sessionKey}`);
+  if (el) el.style.display = el.style.display === 'block' ? 'none' : 'block';
+}
+
+function klSaveCustomChant(sessionKey) {
+  const ta = document.getElementById(`klChantTextarea_${sessionKey}`);
+  const lines = ta.value.split('\n').map(s => s.trim()).filter(Boolean);
+  klData.days[klData.selectedDay - 1].sessions[sessionKey].customLines = lines.length ? lines : null;
+  saveKLData();
+  renderSessions();
+}
+
+function updateDaySummary() {
+  const d = klData.days[klData.selectedDay - 1];
+  const sum = getDayScoreSum(d);
+  document.getElementById('klSumDayNo').textContent = klData.selectedDay;
+  document.getElementById('klSumDayVal').textContent = `${sum >= 0 ? '+' : ''}${sum}`;
+}
+
+function klUpdateNote() {
+  klData.days[klData.selectedDay - 1].note = document.getElementById('klDayNoteInput').value;
+  saveKLData();
+  renderWeeks();
+}
+
+function klFlagBadDay() {
+  const d = klData.days[klData.selectedDay - 1];
+  d.badFlag = !d.badFlag;
+  saveKLData();
+  renderKL21();
+}
+
+function klResetSelectedDay() {
+  if (!confirm(`Xóa toàn bộ dữ liệu Ngày ${klData.selectedDay}?`)) return;
+  klData.days[klData.selectedDay - 1] = createEmptyDay();
+  saveKLData();
+  renderKL21();
+}
+
+function klCopyReport() {
+  const okCount = klData.days.filter(d => getDayStatus(d) === 'ok').length;
+  const totalSum = klData.days.reduce((acc, d) => acc + getDayScoreSum(d), 0);
+  const text = `Kỷ Luật 21 Ngày - Chu kỳ #${klData.cycle} | Đạt chuẩn: ${okCount}/21 ngày | Tổng điểm: ${totalSum}`;
+  navigator.clipboard?.writeText(text);
+  alert('Đã sao chép báo cáo:\n' + text);
+}
+
+function klToggleDrawer(id) {
+  const el = document.getElementById(id);
+  el.style.display = el.style.display === 'block' ? 'none' : 'block';
+}
+
+function klExportJson() {
+  document.getElementById('klJsonBox').value = JSON.stringify(klData, null, 2);
+}
+
+function klImportJson() {
+  try {
+    const parsed = JSON.parse(document.getElementById('klJsonBox').value);
+    if (!parsed || !Array.isArray(parsed.days) || parsed.days.length !== 21) {
+      alert('JSON không hợp lệ (cần mảng days gồm 21 ngày).');
+      return;
+    }
+    klData = Object.assign(createInitialKLData(), parsed);
+    saveKLData();
+    renderKL21();
+    alert('Khôi phục thành công!');
+  } catch (e) {
+    alert('Lỗi đọc JSON: ' + e.message);
+  }
+}
+
+function klSwitchProfile() {
+  const val = document.getElementById('klProfileInput').value.trim();
+  if (!val) return;
+  klProfile = val;
+  loadKLData();
+  saveKLData();
+  renderKL21();
+}
+
+function klSwitchMode() {
+  klStorageMode = document.getElementById('klModeSelect').value;
+  saveKLData();
+  loadKLData();
+  renderKL21();
+}
+
+function klNewDeviceProfile() {
+  klProfile = 'device_' + Math.random().toString(36).slice(2, 8);
+  document.getElementById('klProfileInput').value = klProfile;
+  loadKLData();
+  saveKLData();
+  renderKL21();
+}
+
+function klNewCycle() {
+  if (!confirm('Bắt đầu chu kỳ 21 ngày mới và xóa dữ liệu chu kỳ hiện tại?')) return;
+  const nextCycle = (klData.cycle || 1) + 1;
+  klData = createInitialKLData();
+  klData.cycle = nextCycle;
+  saveKLData();
+  renderKL21();
+}
+
+function renderKPIs() {
+  const okCount = klData.days.filter(d => getDayStatus(d) === 'ok').length;
+  let streak = 0;
+  for (let i = 0; i < 21; i++) {
+    if (getDayStatus(klData.days[i]) === 'ok') streak++;
+    else break;
+  }
+  const morningCount = klData.days.filter(d => Boolean(d.morningTime)).length;
+  const totalSum = klData.days.reduce((acc, d) => acc + getDayScoreSum(d), 0);
+
+  document.getElementById('klCycleBadge').textContent = `Chu kỳ #${klData.cycle}`;
+  document.getElementById('klKpiDone').textContent = `${okCount}/21`;
+  document.getElementById('klKpiStreak').textContent = streak;
+  document.getElementById('klKpiMorning').textContent = morningCount;
+  const sumEl = document.getElementById('klKpiSum');
+  sumEl.textContent = `${totalSum >= 0 ? '+' : ''}${totalSum}`;
+  sumEl.className = 'kl21-kpi-num ' + (totalSum > 0 ? 'pos' : totalSum < 0 ? 'neg' : '');
+  document.getElementById('klMeterFill').style.width = `${Math.round((okCount / 21) * 100)}%`;
+}
+
+function renderRules() {
+  const d = klData.days[klData.selectedDay - 1];
+  const container = document.getElementById('klRulesList');
+  container.innerHTML = '';
+  KL_RULES.forEach(r => {
+    const done = Boolean(d.rules[r.id]);
+    const label = document.createElement('label');
+    label.className = 'kl21-rule-item' + (done ? ' done' : '');
+    label.innerHTML = `
+      <input type="checkbox" ${done ? 'checked' : ''} onchange="klToggleRule('${r.id}')">
+      <span>
+        <span class="kl21-rule-name">${r.name}</span>
+        <span class="kl21-rule-desc">${r.desc}</span>
+      </span>
+    `;
+    container.appendChild(label);
+  });
+}
+
+function renderSessions() {
+  const d = klData.days[klData.selectedDay - 1];
+  const container = document.getElementById('klSessionsContainer');
+  const hiddenClass = klData.scoreHidden ? 'hidden' : '';
+  container.innerHTML = '';
+
+  KL_SESSIONS.forEach(s => {
+    const sess = d.sessions[s.key];
+    const lines = sess.customLines || KL_CHANTS[sess.chantIdx || 0].lines;
+    let subSum = 0;
+    for (let i = 0; i < sess.count; i++) subSum += parseFloat(sess.scores[i]) || 0;
+
+    let shiftsHtml = '';
+    for (let i = 0; i < sess.count; i++) {
+      const val = parseFloat(sess.scores[i]) || 0;
+      let tagClass = '', tagText = 'Chờ';
+      if (val >= klData.targetPerShift) { tagClass = 'ok'; tagText = 'Đạt target'; }
+      else if (val <= -klData.stopPerShift) { tagClass = 'bad'; tagText = 'Chạm âm'; }
+      else if (val !== 0) { tagClass = 'warn'; tagText = 'Đang chạy'; }
+
+      shiftsHtml += `
+        <div class="kl21-sub-shift-row">
+          <div class="kl21-sub-shift-top">
+            <span class="kl21-sub-shift-lbl">Ca ${i + 1}</span>
+            <input type="text" inputmode="decimal" class="kl21-shift-num" value="${val}" onchange="klSetShiftScore('${s.key}', ${i}, this.value)">
+            <span class="kl21-shift-tag ${tagClass}">${tagText}</span>
+          </div>
+          <div class="kl21-shift-quick">
+            <span class="kl21-shift-alert">Target +${klData.targetPerShift} / Chốt -${klData.stopPerShift}</span>
+            <div class="kl21-shift-btns">
+              <button type="button" class="kl21-btn-soft kl21-btn-xs" onclick="klAdjustShiftScore('${s.key}', ${i}, ${klData.targetPerShift})">+${klData.targetPerShift}</button>
+              <button type="button" class="kl21-btn-soft kl21-btn-xs" onclick="klAdjustShiftScore('${s.key}', ${i}, 50)">+50</button>
+              <button type="button" class="kl21-btn-soft kl21-btn-xs" onclick="klAdjustShiftScore('${s.key}', ${i}, 'toggle')">+/-</button>
+              <button type="button" class="kl21-btn-soft kl21-btn-xs" onclick="klAdjustShiftScore('${s.key}', ${i}, 'zero')">0</button>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
-    let last = -1;
-    for(let c=0;c<money.length;c++) if(money[c] !== '') last = c;
-    if(last === -1) continue;
-    if(money[last] !== '-7') continue;
+    const karaHtml = lines.map((line, idx) => {
+      const isActive = klActiveKara && klActiveKara.sessionKey === s.key && klActiveKara.lineIdx === idx;
+      const isSpoken = klActiveKara && klActiveKara.sessionKey === s.key && idx < klActiveKara.lineIdx;
+      return `<div class="kl21-kara-line ${isActive ? 'active' : ''} ${isSpoken ? 'spoken' : ''}" onclick="speakFromLine('${s.key}', ${idx})">${line}</div>`;
+    }).join('');
 
-    // percent: count ✓ / total in rows5
-    let correct=0, tot=0;
-    for(let r=0;r<5;r++) for(let c=0;c<cols;c++){ const v = rows5[r][c]; if(v==='✓'){ correct++; tot++; } else if(v==='✗') tot++; }
-    const p = tot ? Math.round(correct*100/tot) : 0;
-    if(p < minP || p > maxP) continue;
+    const card = document.createElement('div');
+    card.className = 'kl21-session-card';
+    card.innerHTML = `
+      <div class="kl21-session-head">
+        <div class="kl21-session-title">
+          <strong>${s.title}</strong>
+          <span>${s.sub}</span>
+        </div>
+        <div class="kl21-session-count-wrap ${hiddenClass}">
+          <span>Số ca:</span>
+          <select onchange="klSetShiftCount('${s.key}', this.value)">
+            ${[1,2,3,4,5].map(n => `<option value="${n}" ${sess.count === n ? 'selected' : ''}>${n} ca</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="kl21-score-panel ${hiddenClass}">
+        ${shiftsHtml}
+        <div class="kl21-session-subtotal">
+          <span>Cộng ${s.title}:</span>
+          <span>${subSum >= 0 ? '+' : ''}${subSum}</span>
+        </div>
+      </div>
+      <div class="kl21-shift-chant-box">
+        <div class="kl21-shift-chant-controls">
+          <select onchange="klChangeChant('${s.key}', this.value)">
+            ${KL_CHANTS.map((c, idx) => `<option value="${idx}" ${sess.chantIdx === idx ? 'selected' : ''}>${c.label}</option>`).join('')}
+          </select>
+          <button type="button" class="kl21-btn-speak kl21-btn-xs" onclick="speakFromLine('${s.key}', 0)">🔊 Karaoke</button>
+          <button type="button" class="kl21-btn-soft kl21-btn-xs" onclick="klToggleEditChant('${s.key}')">Sửa bài</button>
+        </div>
+        <div class="kl21-kara-box">${karaHtml}</div>
+        <div class="kl21-shift-chant-edit" id="klChantEdit_${s.key}">
+          <textarea id="klChantTextarea_${s.key}">${lines.join('\n')}</textarea>
+          <button type="button" class="kl21-btn-primary kl21-btn-xs" onclick="klSaveCustomChant('${s.key}')">Lưu bài đọc</button>
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
 
-    results.push({pp:candidate, val:'-7', percent:p});
+  document.getElementById('klScoreSummaryPanel').className = 'kl21-score-panel ' + hiddenClass;
+  updateDaySummary();
+}
+
+function renderWeeks() {
+  const container = document.getElementById('klWeeksContainer');
+  container.innerHTML = '';
+  for (let w = 0; w < 3; w++) {
+    const block = document.createElement('div');
+    block.className = 'kl21-week-block';
+    block.innerHTML = `<div class="kl21-week-title"><span>Tuần ${w + 1}</span><span>Ngày ${w*7 + 1} – ${w*7 + 7}</span></div>`;
+    const row = document.createElement('div');
+    row.className = 'kl21-week-row';
+    for (let i = 0; i < 7; i++) {
+      const dayNum = w * 7 + i + 1;
+      const dObj = klData.days[dayNum - 1];
+      const st = getDayStatus(dObj);
+      const sum = getDayScoreSum(dObj);
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = `kl21-cell ${st !== 'empty' ? st : ''} ${klData.selectedDay === dayNum ? 'selected' : ''}`;
+      cell.innerHTML = `<span>${dayNum}</span><small>${sum !== 0 ? (sum > 0 ? '+' + sum : sum) : (dObj.morningTime || '')}</small>`;
+      cell.onclick = () => klSelectDay(dayNum);
+      row.appendChild(cell);
+    }
+    block.appendChild(row);
+    container.appendChild(block);
   }
-
-  if(results.length === 0){
-    scanResultsDiv.innerHTML = '<div style="color:#666">Không tìm thấy PP thỏa mãn.</div>';
-    return;
-  }
-  for(const r of results){
-    const el = document.createElement('div');
-    el.className = 'ppItem';
-    el.textContent = `${r.pp} (5h | val:${r.val} | ${r.percent}%)`;
-    el.onclick = ()=>{ applyScannedPP(r.pp); };
-    scanResultsDiv.appendChild(el);
-  }
 }
 
-function clearScanResults(){ scanResultsDiv.innerHTML = ''; }
+function renderKL21() {
+  klSetTheme(klData.theme || 'blue');
+  const d = klData.days[klData.selectedDay - 1];
+  document.getElementById('klDayHeading').textContent = `Ngày ${klData.selectedDay} / 21`;
+  document.getElementById('klDaySub').textContent = d.morningTime ? `Đã đọc kinh sáng lúc ${d.morningTime}` : 'Chưa ghi nhận giờ đọc kinh sáng';
+  document.getElementById('klShiftDayNo').textContent = klData.selectedDay;
+  document.getElementById('klCfgTarget').value = klData.targetPerShift;
+  document.getElementById('klCfgStop').value = klData.stopPerShift;
+  document.getElementById('klDayNoteInput').value = d.note || '';
+  document.getElementById('klProfileInput').value = klProfile;
+  document.getElementById('klModeSelect').value = klStorageMode;
+  document.getElementById('klEnvStatus').textContent = `Hồ sơ: ${klProfile} • Lưu: ${klStorageMode === 'session' ? 'Tạm thời' : 'Trên máy'}`;
 
-/* ========== HELPERS for Auto-Scan ========== */
-function buildMappedArray(baseSeq){
-  const total = rows * cols;
-  const arr = new Array(total).fill('');
-  if(!baseSeq || baseSeq.length === 0) return arr;
-  for(let i=0;i<total;i++){ arr[i] = baseSeq[i % baseSeq.length]; }
-  return arr;
+  renderKPIs();
+  renderRules();
+  renderSessions();
+  renderWeeks();
 }
 
-function createEmptyMatrix(r,c){
-  const m = [];
-  for(let i=0;i<r;i++){ m[i] = new Array(c).fill(''); }
-  return m;
-}
-
-/* When user clicks a scanned PP item -> apply it immediately */
-function applyScannedPP(pp){
-  LH_PP = pp.split('');
-  // set select to this pp if exists
-  for(const opt of lhSelect.options) if(opt.value === pp){ lhSelect.value = pp; break; }
-  document.getElementById('mainTitle') && (document.getElementById('mainTitle').textContent = "Phương pháp: " + pp);
-
-  // clear derived tables then reapply
-  createSubTable(lhTable,3);
-  createSubTable(lhTable2,4);
-  createSubTable(lhTable5,5);
-
-  recheckAll();
-  updateAllViews();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-/* ========== QLV MODULE ========== */
-let qlvBaseSystem = [1,2,5,11,23,48];
-let qlvLevel = 1;
-let qlvProfit = 0;
-let qlvLossAccum = 0;
-
-function qlvUpdateDisplay(){
-  const min = parseFloat(document.getElementById('qlvMin').value) || 1;
-  const idx = Math.max(0, qlvLevel - 1);
-  const currentBet = qlvBaseSystem[idx] * min;
-  document.getElementById('qlvLevelLabel').textContent = `Tay: ${qlvLevel} (cược ${currentBet})`;
-  document.getElementById('qlvProfit').textContent = qlvProfit;
-  document.getElementById('qlvMaxLoss').textContent = qlvBaseSystem.reduce((a,b)=>a+b) * min;
-  const target = parseFloat(document.getElementById('qlvTarget').value) || 0;
-  if(!isLocked && target>0 && qlvProfit >= target){ isLocked = true; alert('ĐẠT TARGET! DỪNG LẠI'); }
-  updateLockState();
-}
-
-function qlvLose(){
-  if(isLocked) return;
-  const min = parseFloat(document.getElementById('qlvMin').value) || 1;
-  const idx = Math.max(0, qlvLevel-1);
-  const bet = qlvBaseSystem[idx] * min;
-  qlvProfit -= bet; qlvLossAccum += bet;
-  if(qlvLevel < qlvBaseSystem.length) qlvLevel++;
-  qlvUpdateDisplay();
-}
-
-function qlvWin(){
-  if(isLocked) return;
-  const min = parseFloat(document.getElementById('qlvMin').value) || 1;
-  const idx = Math.max(0, qlvLevel-1);
-  const bet = qlvBaseSystem[idx] * min;
-  qlvProfit += bet;
-  qlvLevel = 1; qlvLossAccum = 0;
-  qlvUpdateDisplay();
-}
-
-function qlvResetManual(){
-  qlvLevel = 1; qlvProfit = 0; qlvLossAccum = 0; isLocked = false; qlvUpdateDisplay(); updateLockState();
-}
-
-function qlvApplySteps(){
-  const txt = document.getElementById('qlvSteps').value.trim();
-  if(!txt) return;
-  const parts = txt.split(/[,;\s]+/).map(x=>parseFloat(x)).filter(x=>!isNaN(x) && x>0);
-  if(parts.length === 0){ alert('Chuỗi tay không hợp lệ'); return; }
-  qlvBaseSystem = parts;
-  if(qlvLevel > qlvBaseSystem.length) qlvLevel = qlvBaseSystem.length;
-  qlvUpdateDisplay();
-}
-
-/* ========== UI Helper ========== */
-function updateLockState(){
-  document.getElementById('btn1').disabled = isLocked;
-  document.getElementById('btn2').disabled = isLocked;
-  document.getElementById('qlvBtnW').disabled = isLocked;
-  document.getElementById('qlvBtnL').disabled = isLocked;
-}
-
-/* ========== LOAD / SAVE STATE (optional) ========== */
-function saveState(){
-  const state = { inputHistory, currentIndex, LH_PP, currentGame };
-  localStorage.setItem('sohocthanbi_state', JSON.stringify(state));
-}
-function loadState(){
-  const raw = localStorage.getItem('sohocthanbi_state');
-  if(!raw) return;
-  try{
-    const s = JSON.parse(raw);
-    inputHistory = s.inputHistory||[];
-    currentIndex = s.currentIndex||0;
-    LH_PP = s.LH_PP||[];
-    currentGame = s.currentGame||currentGame;
-    document.getElementById('gameSelect').value = currentGame;
-    populatePPSelect();
-    recheckAll();
-    updateAllViews();
-  }catch(e){}
-}
-
-/* auto save periodically */
-setInterval(()=>{ saveState(); }, 4000);
-
-/* expose some for debug */
-window.runScan3 = runScan3;
-window.runScan4 = runScan4;
-window.runScan5 = runScan5;
-window.applyScannedPP = applyScannedPP;
-
+window.onload = function () {
+  changeGame();
+  onQLVStepsChange();
+  loadKLData();
+  renderKL21();
+};
 </script>
 </body>
 </html>
